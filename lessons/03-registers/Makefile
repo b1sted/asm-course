@@ -44,7 +44,7 @@ test: $(BIN) $(BIN_PREDICT)
 	@echo "regs_lab: zero-extension and REX rejection OK"
 
 leaks:
-	@echo "02-registers: no C99 stands, nothing to sanitize"
+	@echo "03-registers: no C99 stands, nothing to sanitize"
 
 clean:
 	rm -rf $(OUT)

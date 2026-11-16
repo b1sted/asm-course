@@ -17,14 +17,14 @@ $(OBJ64): test.asm
 	$(NASM) -f elf64 -g -F dwarf -o $@ $<
 
 $(BIN64): $(OBJ64)
-	$(LD) -o $@ $<
+	$(LD) -z noexecstack -o $@ $<
 
 $(OBJ32): test32.asm
 	@mkdir -p $(OUT)
 	$(NASM) -f elf32 -g -F dwarf -o $@ $<
 
 $(BIN32): $(OBJ32)
-	$(LD) -m elf_i386 -o $@ $<
+	$(LD) -m elf_i386 -z noexecstack -o $@ $<
 
 test: build
 	@test "$$(./$(BIN64))" = "ok"
