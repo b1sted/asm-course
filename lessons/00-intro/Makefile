@@ -14,7 +14,7 @@ build: $(BIN) $(ASM)
 
 $(BIN): sum_two.c
 	@mkdir -p $(OUT)
-	$(CC) $(CFLAGS) $(OPT) -g -o $@ $<
+	$(CC) $(CFLAGS) $(OPT) -g -no-pie -o $@ $<
 
 $(ASM): sum_two.c
 	@mkdir -p $(OUT)

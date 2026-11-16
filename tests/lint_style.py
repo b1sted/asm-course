@@ -4,12 +4,16 @@
 
 The script implements the machine-checkable rules from CODE_STYLEGUIDE.md:
 
+* licensing: line 1 of every ``.c``, ``.h``, ``.asm``, ``.S`` and ``.py``
+  file is ``SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0`` and
+  line 2 is strictly empty; no SPDX header may use any other identifier;
 * NASM: no tabs/CRLF, 100 columns, mandatory ``default rel``, four-space
   indentation of data and instructions, labels in column 0, explicit memory
   operand size where it cannot be inferred, and the GNU-stack note;
-* C99: SPDX header, no tabs/CRLF, 100 columns, clang-format, strict syntax
-  check with ``-std=c99 -Wall -Wextra -Werror -pedantic`` and include guards;
-* Markdown: ``define`` shortcode rules and banned wording from STYLEGUIDE.md.
+* C99: no tabs/CRLF, 100 columns, clang-format, strict syntax check with
+  ``-std=c99 -Wall -Wextra -Werror -pedantic`` and include guards;
+* Markdown: ``define`` shortcode rules, SPDX blank-line rule in code
+  snippets, and banned wording from STYLEGUIDE.md.
 
 Files that intentionally demonstrate undefined behaviour (``*_bad.c``,
 ``ub_*.c``) and compiler-extension files (``ext_*.c``) are exempt from the
@@ -18,6 +22,12 @@ strict C99 build/flags checks, as required by the style guide.
 Usage:
     python3 tests/lint_style.py [--root PATH] [--no-clang-format]
                                 [--no-cppcheck] [--quiet]
+    python3 tests/lint_style.py --state [--site-root PATH]
+
+The ``--state`` mode prints one compact line per lesson from
+``SITE_REPO/content/assembly``: ``slug | date | weight | defines | bridge``.
+It does not run lint checks, so a new session can recover course state
+without rereading every article.
 
 Exit status is 1 when at least one rule is violated.
 """
@@ -25,6 +35,7 @@ Exit status is 1 when at least one rule is violated.
 from __future__ import annotations
 
 import argparse
+import os
 import re
 import shutil
 import subprocess
@@ -47,7 +58,15 @@ EXCLUDED_DIRS = {
 
 ASM_SUFFIXES = {".asm", ".inc"}
 C_SUFFIXES = {".c", ".h"}
+GAS_SUFFIXES = {".S"}
+PYTHON_SUFFIXES = {".py"}
 MARKDOWN_SUFFIXES = {".md"}
+LICENSED_SUFFIXES = ASM_SUFFIXES | C_SUFFIXES | GAS_SUFFIXES | PYTHON_SUFFIXES
+CODE_LICENSE = "PolyForm-Noncommercial-1.0.0"
+SPDX_LINE_RE = re.compile(r"SPDX-License-Identifier:\s*(\S+)")
+C_SPDX = f"/* SPDX-License-Identifier: {CODE_LICENSE} */"
+NASM_SPDX = f"; SPDX-License-Identifier: {CODE_LICENSE}"
+PYTHON_SPDX = f"# SPDX-License-Identifier: {CODE_LICENSE}"
 MAX_LINE_LENGTH = 100
 MAX_LINE_LENGTH_SUFFIXES = ASM_SUFFIXES | C_SUFFIXES
 
@@ -123,13 +142,62 @@ BITS_32_RE = re.compile(r"^bits\s+32\b", re.MULTILINE)
 DEFINE_RE = re.compile(r"\{\{(?:<|%)\s*define\b(.*?)(?:>|%)\}\}", re.DOTALL)
 DEFINE_MODE_RE = re.compile(r"\bmode\s*=\s*[\"']([^\"']*)[\"']")
 DEFINE_TITLE_RE = re.compile(r"\btitle\s*=\s*[\"']")
+DEFINE_TITLE_VALUE_RE = re.compile(r"\btitle\s*=\s*[\"']([^\"']*)[\"']")
 DEFINE_TERM_RE = re.compile(r"\bterm\s*=\s*[\"']([^\"']*)[\"']")
 DEFINE_POSITIONAL_RE = re.compile(r"^\s*[\"']([^\"']*)[\"']")
 BANNED_HEADING_RE = re.compile(
     r"^#{1,6}[ \t]+Итог[ \t]+и[ \t]+крючок[ \t]*$", re.IGNORECASE | re.MULTILINE
 )
 BANNED_HOOK_RE = re.compile(r"\*\*Крючок\.\*\*", re.IGNORECASE)
-BANNED_LAB_RE = re.compile(r"\bв\s+лаборатори", re.IGNORECASE)
+BANNED_LAB_RE = re.compile(r"\bлаборатор", re.IGNORECASE)
+
+# Narrative voice: the author speaks in the first person singular ("я"), the
+# reader is addressed as "вы" or with an imperative. First-person plural forms
+# are banned because they blur who performed the experiment.
+FIRST_PERSON_PLURAL_WORDS = (
+    r"мы|нас|нам|нами|"
+    r"наш(?:а|е|и|его|ей|ему|им|их|ими|ем|ую)?|"
+    r"давайте|"
+    r"собираем|собер[её]м|собрали|разбираем|разбер[её]м|разбер[её]мся|разобрали|"
+    r"смотрим|посмотрим|рассмотрим|рассмотрели|видим|увидим|увидели|"
+    r"знаем|узнаем|понимаем|пойм[её]м|поняли|"
+    r"бер[её]м|возьм[её]м|взяли|"
+    r"делаем|сделаем|сделали|проверяем|проверим|проверили|"
+    r"запускаем|запустим|получаем|получим|получили|"
+    r"измеряем|измерим|измеряли|"
+    r"пишем|напишем|писали|читаем|прочитаем|читали|"
+    r"строим|построим|строили|"
+    r"ид[её]м|пойд[её]м|перейд[её]м|проходим|пройд[её]м|прошли|"
+    r"говорим|скажем|объясняем|объясним|объяснили|"
+    r"сравниваем|сравним|сравнили|выясняем|выясним|выяснили|"
+    r"убеждаемся|убедимся|убедились|познакомились|встретились|"
+    r"останавливаемся|остановимся|остановились|спускаемся|спустимся|спустились|"
+    r"добавляем|добавим|добавили|меняем|изменим|изменили|"
+    r"показываем|покажем|показали|называем|назвали|"
+    r"используем|использовали|применяем|применили|"
+    r"ожидаем|ожидали|помним|имеем|хотели|могли|сумели|смогли|будем|"
+    r"сталкиваемся|возвращаемся|вернулись|обращаемся|обратились|"
+    r"касаемся|косн[её]мся|коснулись|встречаем|"
+    r"работаем|работали|считаем|посчитали|держим|"
+    r"открываем|откроем|сверили|сохранили|научились"
+)
+BANNED_FIRST_PERSON_PLURAL_RE = re.compile(
+    rf"(?<![\w-])(?:{FIRST_PERSON_PLURAL_WORDS})(?![\w-])", re.IGNORECASE
+)
+FENCE_RE = re.compile(r"^\s*(```|~~~)")
+CODE_SHORTCODE_OPEN_RE = re.compile(r"\{\{<\s*code\b")
+CODE_SHORTCODE_CLOSE_RE = re.compile(r"\{\{<\s*/\s*code\s*>\}\}")
+INLINE_CODE_RE = re.compile(r"`[^`\n]*`")
+
+STATE_LESSON_RE = re.compile(r"^\d{2}-.+\.md$")
+STATE_FRONTMATTER_RE = re.compile(r"^---\s*\r?\n(.*?)\r?\n---\s*(?:\r?\n|$)", re.DOTALL)
+STATE_BRIDGE_RE = re.compile(
+    r"\{\{<\s*admonition\b[^>]*\btitle\s*=\s*[\"'][^\"']*"
+    r"Мостик\s+к\s+следующей\s+лекции[^\"']*[\"'][^>]*>\}\}"
+    r"(.*?)\{\{<\s*/\s*admonition\s*>\}\}",
+    re.DOTALL,
+)
+STATE_BRIDGE_MAX = 160
 
 C_FORBIDDEN_EXEMPT_SUFFIX = "_bad.c"
 C_FORBIDDEN_EXEMPT_PREFIXES = ("ub_", "ext_")
@@ -178,7 +246,7 @@ def iter_source_files(root: Path):
         if any(part in EXCLUDED_DIRS for part in relative_parts):
             continue
         suffix = path.suffix
-        if suffix in ASM_SUFFIXES | C_SUFFIXES | MARKDOWN_SUFFIXES:
+        if suffix in LICENSED_SUFFIXES | MARKDOWN_SUFFIXES:
             yield path
 
 
@@ -191,6 +259,35 @@ def read_text(path: Path, reporter: Reporter) -> str | None:
     except UnicodeDecodeError as exc:
         reporter.error(path, 1, f"file is not valid UTF-8: {exc}")
         return None
+
+
+def expected_spdx_line(path: Path) -> str | None:
+    suffix = path.suffix
+    if suffix in ASM_SUFFIXES:
+        return NASM_SPDX
+    if suffix in C_SUFFIXES | GAS_SUFFIXES:
+        return C_SPDX
+    if suffix in PYTHON_SUFFIXES:
+        return PYTHON_SPDX
+    return None
+
+
+def check_license_header(path: Path, text: str, reporter: Reporter) -> None:
+    expected = expected_spdx_line(path)
+    if expected is None:
+        return
+    lines = text.splitlines()
+    if not lines:
+        reporter.error(path, 1, "empty source file")
+        return
+    if lines[0] != expected:
+        reporter.error(path, 1, f'first line must be "{expected}"')
+    if len(lines) < 2 or lines[1] != "":
+        reporter.error(
+            path,
+            2,
+            "second line must be empty: exactly one blank line must follow the SPDX header",
+        )
 
 
 def split_operands(operand_text: str) -> list[str]:
@@ -255,6 +352,7 @@ def check_memory_sizes(path: Path, line_number: int, code: str, reporter: Report
 
 
 def check_asm(path: Path, text: str, reporter: Reporter) -> None:
+    check_license_header(path, text, reporter)
     lines = text.splitlines()
     has_gnu_stack_marker = any(GNU_STACK_MARKER in line for line in lines[:8])
     is_32_bit = BITS_32_RE.search(text) is not None
@@ -332,6 +430,7 @@ def check_asm(path: Path, text: str, reporter: Reporter) -> None:
 
 
 def check_c_sources(path: Path, text: str, reporter: Reporter) -> None:
+    check_license_header(path, text, reporter)
     lines = text.splitlines()
     if not lines:
         reporter.error(path, 1, "empty source file")
@@ -345,13 +444,21 @@ def check_c_sources(path: Path, text: str, reporter: Reporter) -> None:
             reporter.error(
                 path, index, f"line is {len(line)} characters long (limit {MAX_LINE_LENGTH})"
             )
-    first_line = lines[0].lstrip("\ufeff").strip()
-    if not first_line.startswith("/* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */"):
-        reporter.error(path, 1, "first line must be '/* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */'")
 
     if path.suffix == ".h":
         if "#ifndef" not in text or "#define" not in text or "#endif" not in text:
             reporter.error(path, 1, "header must use classic include guards")
+
+
+def check_plain_source(path: Path, text: str, reporter: Reporter) -> None:
+    check_license_header(path, text, reporter)
+    for index, line in enumerate(text.splitlines(), start=1):
+        if "\t" in line:
+            reporter.error(path, index, "tab character is forbidden; use 4 spaces")
+        if len(line) > MAX_LINE_LENGTH:
+            reporter.error(
+                path, index, f"line is {len(line)} characters long (limit {MAX_LINE_LENGTH})"
+            )
 
 
 def run_command(command: list[str]) -> tuple[int, str]:
@@ -432,7 +539,76 @@ def check_c_syntax(path: Path, reporter: Reporter) -> None:
         reporter.error(path, 1, f"strict C99 syntax check failed:\n{output}")
 
 
+def iter_prose_lines(text: str):
+    """Yield (line_number, line) outside fenced blocks and code shortcodes.
+
+    Code snippets, terminal transcripts and inline code fragments are quotes:
+    the narrative voice rules do not apply inside them.
+    """
+    in_fence = False
+    in_code_shortcode = False
+    for number, line in enumerate(text.splitlines(), start=1):
+        if FENCE_RE.match(line):
+            in_fence = not in_fence
+            yield number, ""
+            continue
+        if in_fence:
+            continue
+        opens = CODE_SHORTCODE_OPEN_RE.search(line) is not None
+        closes = CODE_SHORTCODE_CLOSE_RE.search(line) is not None
+        if opens:
+            in_code_shortcode = not closes
+            yield number, ""
+            continue
+        if closes:
+            in_code_shortcode = False
+            yield number, ""
+            continue
+        if in_code_shortcode:
+            continue
+        yield number, INLINE_CODE_RE.sub("", line)
+
+
+def check_markdown_spdx(path: Path, text: str, reporter: Reporter) -> None:
+    """Check SPDX lines inside fenced blocks and ``{{< code >}}`` shortcodes."""
+    lines = text.splitlines()
+    in_fence = False
+    in_code = False
+    for index, line in enumerate(lines, start=1):
+        if FENCE_RE.match(line):
+            in_fence = not in_fence
+            continue
+        if CODE_SHORTCODE_OPEN_RE.search(line) is not None:
+            in_code = True
+            continue
+        if CODE_SHORTCODE_CLOSE_RE.search(line) is not None:
+            in_code = False
+            continue
+        if not (in_fence or in_code):
+            continue
+        if "SPDX-License-Identifier" not in line:
+            continue
+        match = SPDX_LINE_RE.search(line)
+        if match is None:
+            reporter.error(path, index, "malformed SPDX-License-Identifier line")
+            continue
+        identifier = match.group(1)
+        if identifier != CODE_LICENSE:
+            reporter.error(
+                path,
+                index,
+                f'SPDX identifier must be "{CODE_LICENSE}", got "{identifier}"',
+            )
+        if index >= len(lines) or lines[index] != "":
+            reporter.error(
+                path,
+                index + 1,
+                "line after SPDX in a code block must be empty",
+            )
+
+
 def check_markdown(path: Path, text: str, reporter: Reporter) -> None:
+    check_markdown_spdx(path, text, reporter)
     for match in DEFINE_RE.finditer(text):
         args = match.group(1)
         line_number = text.count("\n", 0, match.start()) + 1
@@ -454,6 +630,26 @@ def check_markdown(path: Path, text: str, reporter: Reporter) -> None:
                 path, line_number, 'define must have a title="..." parameter'
             )
 
+        title: str | None = None
+        title_match = DEFINE_TITLE_VALUE_RE.search(args)
+        if title_match is not None:
+            title = title_match.group(1).strip()
+            if not title:
+                reporter.error(path, line_number, "define title must not be empty")
+            else:
+                if not title[0].isupper():
+                    reporter.error(
+                        path,
+                        line_number,
+                        'define title must start with a capital letter',
+                    )
+                if "(" not in title or ")" not in title:
+                    reporter.error(
+                        path,
+                        line_number,
+                        'define title must use the form "Term (short explanation)"',
+                    )
+
         term: str | None = None
         term_match = DEFINE_TERM_RE.search(args)
         if term_match is not None:
@@ -462,9 +658,44 @@ def check_markdown(path: Path, text: str, reporter: Reporter) -> None:
             positional_match = DEFINE_POSITIONAL_RE.match(args)
             if positional_match is not None:
                 term = positional_match.group(1)
-        if term is not None and "`" in term:
+        if term is not None:
+            clean_term = term.strip()
+            if not clean_term:
+                reporter.error(path, line_number, "define term must not be empty")
+            if "`" in clean_term:
+                reporter.error(
+                    path, line_number, "define term must not contain backticks"
+                )
+            if clean_term and title:
+                first_word = clean_term.split()[0]
+                is_acronym = len(first_word) > 1 and first_word.isupper()
+                dictionary_form = re.split(r"\s*\(", title, maxsplit=1)[0].strip()
+                if (
+                    clean_term[:1].isupper()
+                    and not is_acronym
+                    and clean_term.lower() == dictionary_form.lower()
+                ):
+                    reporter.error(
+                        path,
+                        line_number,
+                        "define term repeats the dictionary form from title; "
+                        "use the case required by the sentence",
+                    )
+
+    for number, line in iter_prose_lines(text):
+        if not line:
+            continue
+        seen: set[str] = set()
+        for match in BANNED_FIRST_PERSON_PLURAL_RE.finditer(line):
+            word = match.group(0)
+            if word.lower() in seen:
+                continue
+            seen.add(word.lower())
             reporter.error(
-                path, line_number, "define term must not contain backticks"
+                path,
+                number,
+                f'banned first-person plural "{word}"; '
+                'use first person singular ("я"), "вы" or an impersonal phrase',
             )
 
     for match in BANNED_HEADING_RE.finditer(text):
@@ -488,13 +719,14 @@ def check_markdown(path: Path, text: str, reporter: Reporter) -> None:
         reporter.error(
             path,
             line_number,
-            'banned wording "в лаборатории"; use "в практикуме" or "на стенде"',
+            'banned wording with the root "лаборатор"; use "в практикуме" or "на стенде"',
         )
 
 
 def collect_files(root: Path):
     asm_files: list[Path] = []
     c_files: list[Path] = []
+    plain_files: list[Path] = []
     md_files: list[Path] = []
     for path in iter_source_files(root):
         suffix = path.suffix
@@ -502,9 +734,134 @@ def collect_files(root: Path):
             asm_files.append(path)
         elif suffix in C_SUFFIXES:
             c_files.append(path)
+        elif suffix in GAS_SUFFIXES | PYTHON_SUFFIXES:
+            plain_files.append(path)
         elif suffix in MARKDOWN_SUFFIXES:
             md_files.append(path)
-    return asm_files, c_files, md_files
+    return asm_files, c_files, plain_files, md_files
+
+
+def parse_frontmatter(text: str) -> dict[str, str]:
+    """Return simple scalar front matter fields (no PyYAML dependency)."""
+    match = STATE_FRONTMATTER_RE.match(text.lstrip("\ufeff"))
+    if match is None:
+        return {}
+    fields: dict[str, str] = {}
+    for line in match.group(1).splitlines():
+        if not line or line[0].isspace() or line.lstrip().startswith("#"):
+            continue
+        key, separator, value = line.partition(":")
+        if not separator:
+            continue
+        fields[key.strip()] = value.strip().strip("\"'")
+    return fields
+
+
+def define_terms(text: str) -> str:
+    """Return unique define terms in document order."""
+    terms: list[str] = []
+    seen: set[str] = set()
+    for match in DEFINE_RE.finditer(text):
+        args = match.group(1)
+        term_match = DEFINE_TERM_RE.search(args)
+        if term_match is not None:
+            term = term_match.group(1)
+        else:
+            positional_match = DEFINE_POSITIONAL_RE.match(args)
+            term = positional_match.group(1) if positional_match is not None else ""
+        term = term.strip()
+        if term and term not in seen:
+            seen.add(term)
+            terms.append(term)
+    return ", ".join(terms) if terms else "—"
+
+
+def last_bridge_line(text: str) -> str:
+    """Return the last non-empty line inside the course bridge admonition."""
+    match = STATE_BRIDGE_RE.search(text)
+    if match is None:
+        return "—"
+    for line in reversed(match.group(1).splitlines()):
+        compact = re.sub(r"\s+", " ", line).strip()
+        if compact:
+            if len(compact) > STATE_BRIDGE_MAX:
+                compact = compact[: STATE_BRIDGE_MAX - 1].rstrip() + "…"
+            return compact
+    return "—"
+
+
+def resolve_assembly_dir(root: Path, explicit: Path | None) -> Path | None:
+    """Locate SITE_REPO/content/assembly for --state."""
+
+    def usable(path: Path) -> bool:
+        return path.is_dir() and any(path.glob("*.md"))
+
+    if explicit is not None:
+        base = explicit.expanduser()
+        for candidate in (base / "content" / "assembly", base / "assembly", base):
+            if usable(candidate):
+                return candidate
+        return None
+
+    candidates: list[Path] = []
+    site_env = os.environ.get("SITE_REPO")
+    if site_env:
+        base = Path(site_env).expanduser()
+        candidates.extend([base / "content" / "assembly", base])
+    logical_pwd = Path(os.environ.get("PWD", os.getcwd()))
+    candidates.extend(
+        [
+            logical_pwd / "site" / "content" / "assembly",
+            logical_pwd.parent / "site" / "content" / "assembly",
+            root.parent / "site" / "content" / "assembly",
+            root.parent.parent / "site" / "content" / "assembly",
+        ]
+    )
+    for candidate in candidates:
+        if usable(candidate):
+            return candidate
+    return None
+
+
+def print_state(root: Path, site_root: Path | None) -> int:
+    assembly_dir = resolve_assembly_dir(root, site_root)
+    if assembly_dir is None:
+        print(
+            "error: cannot find SITE_REPO/content/assembly; "
+            "pass --site-root /path/to/site or set SITE_REPO",
+            file=sys.stderr,
+        )
+        return 2
+
+    rows: list[tuple[int, str, str]] = []
+    for path in sorted(assembly_dir.glob("*.md")):
+        if not STATE_LESSON_RE.match(path.name):
+            continue
+        try:
+            text = path.read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError) as exc:
+            print(f"error: cannot read {path}: {exc}", file=sys.stderr)
+            return 2
+        fields = parse_frontmatter(text)
+        slug = fields.get("slug") or path.stem
+        date = fields.get("date") or "—"
+        weight = fields.get("weight") or "—"
+        try:
+            order = int(weight)
+        except ValueError:
+            order = 999
+        line = (
+            f"{slug} | {date} | {weight} | "
+            f"{define_terms(text)} | {last_bridge_line(text)}"
+        )
+        rows.append((order, path.name, line))
+
+    if not rows:
+        print(f"error: no lesson markdown in {assembly_dir}", file=sys.stderr)
+        return 2
+    for _, _, line in sorted(rows):
+        print(line)
+    return 0
 
 
 def main() -> int:
@@ -528,6 +885,16 @@ def main() -> int:
     parser.add_argument(
         "--quiet", action="store_true", help="do not print the success message"
     )
+    parser.add_argument(
+        "--state",
+        action="store_true",
+        help="print one summary line per lesson from SITE_REPO/content/assembly",
+    )
+    parser.add_argument(
+        "--site-root",
+        type=Path,
+        help="Hugo site root for --state (default: $SITE_REPO or ../site)",
+    )
     arguments = parser.parse_args()
 
     root = arguments.root.resolve()
@@ -535,8 +902,20 @@ def main() -> int:
         print(f"error: root directory does not exist: {root}", file=sys.stderr)
         return 2
 
+    if arguments.state:
+        return print_state(root, arguments.site_root)
+
     reporter = Reporter(root)
-    asm_files, c_files, md_files = collect_files(root)
+    asm_files, c_files, plain_files, md_files = collect_files(root)
+
+    # Course articles live in SITE_REPO; lint them too when the sibling site
+    # checkout is reachable (skipped silently in the standalone CI checkout).
+    site_assembly = resolve_assembly_dir(root, None)
+    if site_assembly is not None:
+        known = {path.resolve() for path in md_files}
+        for path in sorted(site_assembly.glob("*.md")):
+            if path.resolve() not in known:
+                md_files.append(path)
 
     for path in asm_files:
         text = read_text(path, reporter)
@@ -557,6 +936,11 @@ def main() -> int:
         c_to_check.append(path)
         c_to_analyze.append(path)
 
+    for path in plain_files:
+        text = read_text(path, reporter)
+        if text is not None:
+            check_plain_source(path, text, reporter)
+
     for path in md_files:
         text = read_text(path, reporter)
         if text is not None:
@@ -572,7 +956,7 @@ def main() -> int:
     if not arguments.quiet:
         print(
             f"Scanned {len(asm_files)} asm, {len(c_files)} C, "
-            f"{len(md_files)} markdown file(s).",
+            f"{len(plain_files)} plain source, {len(md_files)} markdown file(s).",
             file=sys.stderr,
         )
     return reporter.report(arguments.quiet)
