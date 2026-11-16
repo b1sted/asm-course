@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+
+# Full local validation, matching the CI pipeline.
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+
+make format-check
+make build
+make test
+make leaks
+make lint
