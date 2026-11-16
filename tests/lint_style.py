@@ -13,8 +13,10 @@ The script implements the machine-checkable rules from CODE_STYLEGUIDE.md:
 * C99: no tabs/CRLF, 100 columns, clang-format, strict syntax check with
   ``-std=c99 -Wall -Wextra -Werror -pedantic`` and include guards;
 * Markdown: ``define`` shortcode rules, SPDX blank-line rule in code
-  snippets, banned wording from STYLEGUIDE.md, and a paragraph-density
-  heuristic that rejects "walls of text" made of inline-code enumerations.
+  snippets, banned wording from STYLEGUIDE.md, a paragraph-density
+  heuristic that rejects "walls of text" made of inline-code enumerations,
+  and the strict "Типичные сбои" layout (bold ``Факт``/``Причина``/
+  ``Лечение`` labels on their own hard-broken lines, no ``&nbsp;``).
 
 Files that intentionally demonstrate undefined behaviour (``*_bad.c``,
 ``ub_*.c``) and compiler-extension files (``ext_*.c``) are exempt from the
@@ -151,6 +153,14 @@ BANNED_HEADING_RE = re.compile(
 )
 BANNED_HOOK_RE = re.compile(r"\*\*Крючок\.\*\*", re.IGNORECASE)
 BANNED_LAB_RE = re.compile(r"\bлаборатор", re.IGNORECASE)
+FAILURE_HEADING_RE = re.compile(r"^##[ \t]+Типичные[ \t]+сбои[ \t]*$")
+FAILURE_SECTION_END_RE = re.compile(r"^#{1,2}[ \t]+\S")
+FAILURE_ITEM_RE = re.compile(r"^[ \t]{0,3}\d+[.)][ \t]+")
+FAILURE_BOLD_LABEL_RE = re.compile(
+    r"\*\*(Факт(?:\s+из\s+GDB)?|Причина|Лечение):\*\*"
+)
+FAILURE_LABEL_RE = re.compile(r"(Факт(?:\s+из\s+GDB)?|Причина|Лечение):")
+NBSP_RE = re.compile(r"&nbsp;|&#160;|&#xa0;", re.IGNORECASE)
 
 # Narrative voice: the author speaks in the first person singular ("я"), the
 # reader is addressed as "вы" or with an imperative. First-person plural forms
@@ -730,6 +740,179 @@ def check_markdown_paragraph_density(
         )
 
 
+def check_markdown_failure_sections(
+    path: Path, text: str, reporter: Reporter
+) -> None:
+    """Validate the strict format of the "Типичные сбои" section.
+
+    Every item must be a numbered list entry whose ``**Факт...:**``,
+    ``**Причина:**`` and ``**Лечение:**`` labels are bold and start their own
+    line.  Consecutive lines inside an item are joined with a trailing
+    backslash (a CommonMark hard line break); a fenced code block may replace
+    the break, but only when separated by blank lines and without a backslash
+    after the closing fence.
+    """
+    lines = text.splitlines()
+    bounds = None
+    for index, line in enumerate(lines):
+        if FAILURE_HEADING_RE.match(line):
+            end = len(lines)
+            for cursor in range(index + 1, len(lines)):
+                if FAILURE_SECTION_END_RE.match(lines[cursor]):
+                    end = cursor
+                    break
+            bounds = (index, end)
+            break
+    if bounds is None:
+        return
+
+    heading, end = bounds
+    section_start = heading + 1
+
+    fence_lines: set[int] = set()
+    code_lines: set[int] = set()
+    in_fence = False
+    for index in range(section_start, end):
+        line = lines[index]
+        if FENCE_RE.match(line):
+            fence_lines.add(index)
+            in_fence = not in_fence
+            continue
+        if in_fence:
+            code_lines.add(index)
+
+    for index in range(section_start, end):
+        if NBSP_RE.search(lines[index]):
+            reporter.error(
+                path,
+                index + 1,
+                'residual "&nbsp;" in "Типичные сбои"; '
+                'use a trailing backslash "\\" for a hard line break',
+            )
+
+    in_fence = False
+    for index in sorted(fence_lines):
+        line = lines[index]
+        if not in_fence:
+            if line.rstrip().endswith("\\"):
+                reporter.error(
+                    path,
+                    index + 1,
+                    'do not put a hard-line-break backslash on a code fence',
+                )
+            if index > section_start and lines[index - 1].strip() != "":
+                reporter.error(
+                    path,
+                    index + 1,
+                    "a blank line must precede a fenced block in "
+                    '"Типичные сбои"',
+                )
+            in_fence = True
+        else:
+            if line.rstrip().endswith("\\"):
+                reporter.error(
+                    path,
+                    index + 1,
+                    'do not put a hard-line-break backslash after a closing fence',
+                )
+            if index + 1 < end and lines[index + 1].strip() != "":
+                reporter.error(
+                    path,
+                    index + 1,
+                    "a blank line must follow a fenced block in "
+                    '"Типичные сбои"',
+                )
+            in_fence = False
+
+    items = [
+        index
+        for index in range(section_start, end)
+        if index not in code_lines
+        and index not in fence_lines
+        and FAILURE_ITEM_RE.match(lines[index])
+    ]
+    if not items:
+        reporter.error(
+            path,
+            heading + 1,
+            'section "Типичные сбои" must contain a numbered list of failures',
+        )
+        return
+
+    for position, item_start in enumerate(items):
+        item_end = items[position + 1] if position + 1 < len(items) else end
+        seen: set[str] = set()
+        for index in range(item_start, item_end):
+            if index in code_lines or index in fence_lines:
+                continue
+            line = INLINE_CODE_RE.sub("", lines[index])
+            for match in FAILURE_BOLD_LABEL_RE.finditer(line):
+                label = match.group(1)
+                key = "Факт" if label.startswith("Факт") else label
+                seen.add(key)
+                if line[: match.start()].strip():
+                    reporter.error(
+                        path,
+                        index + 1,
+                        f'label "**{label}:**" must start its own line; '
+                        "do not glue it to the previous sentence",
+                    )
+                if index == item_start:
+                    continue
+                previous = lines[index - 1]
+                if key == "Факт":
+                    if not previous.rstrip().endswith("\\"):
+                        reporter.error(
+                            path,
+                            index + 1,
+                            f'missing hard line break before "**{label}:**"; '
+                            'end the previous line with "\\"',
+                        )
+                    continue
+                if not previous.strip():
+                    cursor = index - 2
+                    while cursor >= item_start and not lines[cursor].strip():
+                        cursor -= 1
+                    if cursor < item_start or cursor not in fence_lines:
+                        reporter.error(
+                            path,
+                            index + 1,
+                            f'missing hard line break before "**{label}:**"; '
+                            'end the previous content line with "\\"',
+                        )
+                elif index - 1 in fence_lines:
+                    reporter.error(
+                        path,
+                        index + 1,
+                        f'a blank line must separate the code fence from '
+                        f'"**{label}:**"; do not put "\\" after the fence',
+                    )
+                elif not previous.rstrip().endswith("\\"):
+                    reporter.error(
+                        path,
+                        index + 1,
+                        f'missing hard line break before "**{label}:**"; '
+                        'end the previous line with "\\"',
+                    )
+
+            without_bold = FAILURE_BOLD_LABEL_RE.sub("", line)
+            for match in FAILURE_LABEL_RE.finditer(without_bold):
+                reporter.error(
+                    path,
+                    index + 1,
+                    f'label "{match.group(1)}:" must be bold: '
+                    f"**{match.group(1)}:**",
+                )
+
+        for label in ("Факт", "Причина", "Лечение"):
+            if label not in seen:
+                reporter.error(
+                    path,
+                    item_start + 1,
+                    f'failure item is missing "**{label}:**"',
+                )
+
+
 def check_markdown_spdx(path: Path, text: str, reporter: Reporter) -> None:
     """Check SPDX lines inside fenced blocks and ``{{< code >}}`` shortcodes."""
     lines = text.splitlines()
@@ -771,6 +954,7 @@ def check_markdown_spdx(path: Path, text: str, reporter: Reporter) -> None:
 def check_markdown(path: Path, text: str, reporter: Reporter) -> None:
     check_markdown_spdx(path, text, reporter)
     check_markdown_paragraph_density(path, text, reporter)
+    check_markdown_failure_sections(path, text, reporter)
     for match in DEFINE_RE.finditer(text):
         args = match.group(1)
         line_number = text.count("\n", 0, match.start()) + 1
