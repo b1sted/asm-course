@@ -1,0 +1,53 @@
+# Build artifacts
+build/
+out/
+*.o
+*.obj
+*.a
+*.so
+*.so.*
+*.dylib
+*.exe
+*.out
+*.elf
+*.bin
+*.map
+
+# Debug symbols and crash dumps
+*.dSYM/
+core
+core.*
+vgcore.*
+*.core
+
+# Sanitizer and coverage output
+*.gcda
+*.gcno
+*.gcov
+*.profraw
+*.profdata
+*.su
+
+# Tooling caches and generated files
+__pycache__/
+*.py[cod]
+.cache/
+compile_commands.json
+
+# Editors and OS metadata
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# Hugo output (the site lives in a separate repository)
+public/
+resources/
+.hugo_build.lock
+
+# Logs and temporary files
+*.log
+*.tmp
