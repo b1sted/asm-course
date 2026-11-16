@@ -117,6 +117,8 @@ MEMORY_INSTRUCTIONS = {
     "xor",
 }
 LEA_INSTRUCTIONS = {"lea"}
+SIZE_ALWAYS_REQUIRED_INSTRUCTIONS = {"movsx", "movsxd", "movzx"}
+BITS_32_RE = re.compile(r"^bits\s+32\b", re.MULTILINE)
 
 DEFINE_RE = re.compile(r"\{\{(?:<|%)\s*define\b(.*?)(?:>|%)\}\}", re.DOTALL)
 DEFINE_MODE_RE = re.compile(r"\bmode\s*=\s*[\"']([^\"']*)[\"']")
@@ -227,7 +229,18 @@ def check_memory_sizes(path: Path, line_number: int, code: str, reporter: Report
         return
     operands = split_operands(rest)
     has_memory = any("[" in operand for operand in operands)
-    if not has_memory or SIZE_RE.search(code):
+    if not has_memory:
+        return
+    if mnemonic in SIZE_ALWAYS_REQUIRED_INSTRUCTIONS:
+        if not SIZE_RE.search(code):
+            reporter.error(
+                path,
+                line_number,
+                "explicit memory operand size is required for "
+                f"{mnemonic} (byte/word/dword/qword)",
+            )
+        return
+    if SIZE_RE.search(code):
         return
     has_register = any(
         "[" not in operand and REGISTER_RE.match(operand) for operand in operands
@@ -244,7 +257,8 @@ def check_memory_sizes(path: Path, line_number: int, code: str, reporter: Report
 def check_asm(path: Path, text: str, reporter: Reporter) -> None:
     lines = text.splitlines()
     has_gnu_stack_marker = any(GNU_STACK_MARKER in line for line in lines[:8])
-    if not DEFAULT_REL_RE.search(text):
+    is_32_bit = BITS_32_RE.search(text) is not None
+    if not DEFAULT_REL_RE.search(text) and not is_32_bit:
         reporter.error(path, 1, 'missing mandatory "default rel" directive')
     if not GNU_STACK_RE.search(text) and not has_gnu_stack_marker:
         reporter.error(
