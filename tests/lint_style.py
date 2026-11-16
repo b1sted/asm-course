@@ -13,7 +13,8 @@ The script implements the machine-checkable rules from CODE_STYLEGUIDE.md:
 * C99: no tabs/CRLF, 100 columns, clang-format, strict syntax check with
   ``-std=c99 -Wall -Wextra -Werror -pedantic`` and include guards;
 * Markdown: ``define`` shortcode rules, SPDX blank-line rule in code
-  snippets, and banned wording from STYLEGUIDE.md.
+  snippets, banned wording from STYLEGUIDE.md, and a paragraph-density
+  heuristic that rejects "walls of text" made of inline-code enumerations.
 
 Files that intentionally demonstrate undefined behaviour (``*_bad.c``,
 ``ub_*.c``) and compiler-extension files (``ext_*.c``) are exempt from the
@@ -188,6 +189,28 @@ FENCE_RE = re.compile(r"^\s*(```|~~~)")
 CODE_SHORTCODE_OPEN_RE = re.compile(r"\{\{<\s*code\b")
 CODE_SHORTCODE_CLOSE_RE = re.compile(r"\{\{<\s*/\s*code\s*>\}\}")
 INLINE_CODE_RE = re.compile(r"`[^`\n]*`")
+DASH_ENUM_RE = re.compile(r"\s—\s")
+LIST_ITEM_RE = re.compile(r"^\s{0,3}(?:[-*+]|\d+[.)])\s+")
+HEADING_RE = re.compile(r"^\s{0,3}#{1,6}\s")
+TABLE_ROW_RE = re.compile(r"^\s*\|")
+SHORTCODE_LINE_RE = re.compile(r"^\s*\{\{[<%].*?[>%]\}\}\s*$")
+DEFINE_BLOCK_RE = re.compile(
+    r"\{\{[<%]\s*define\b.*?[>%]\}\}.*?\{\{[<%]\s*/\s*define\s*[>%]\}\}",
+    re.DOTALL,
+)
+SHORTCODE_TAG_RE = re.compile(r"\{\{[<%].*?[>%]\}\}", re.DOTALL)
+
+# Paragraph-density thresholds. A paragraph that accumulates several inline
+# code fragments (or several "X — ..." definitions) is an enumeration that
+# belongs in a bullet list or a compact table, not in running prose.
+DENSE_DASHES = 3
+DENSE_CODE_WITH_DASHES = 5
+DENSE_DASH_PAIR = 2
+DENSE_CODE_TOKENS = 10
+DENSE_CODE_LENGTH = 300
+DENSE_CODE_WITH_LENGTH = 5
+DENSE_LENGTH = 450
+DENSE_WALL_LENGTH = 700
 
 STATE_LESSON_RE = re.compile(r"^\d{2}-.+\.md$")
 STATE_FRONTMATTER_RE = re.compile(r"^---\s*\r?\n(.*?)\r?\n---\s*(?:\r?\n|$)", re.DOTALL)
@@ -569,6 +592,144 @@ def iter_prose_lines(text: str):
         yield number, INLINE_CODE_RE.sub("", line)
 
 
+def collect_prose_paragraphs(text: str) -> list[tuple[int, str]]:
+    """Return (start_line, paragraph) for narrative prose only.
+
+    Front matter, headings, fenced blocks, ``{{< code >}}`` shortcodes, tables,
+    list items, standalone shortcode/HTML lines and block continuations are
+    skipped: the density rule applies to ordinary running paragraphs.
+    """
+    lines = text.lstrip("\ufeff").splitlines()
+    index = 0
+    if lines and lines[0].strip() == "---":
+        index = 1
+        while index < len(lines) and lines[index].strip() != "---":
+            index += 1
+        index += 1
+
+    paragraphs: list[tuple[int, str]] = []
+    current: list[str] = []
+    start = 0
+    in_fence = False
+    in_code_shortcode = False
+    in_list = False
+    in_table = False
+
+    def flush() -> None:
+        nonlocal current
+        if current:
+            paragraphs.append((start, " ".join(current)))
+            current = []
+
+    for number in range(index + 1, len(lines) + 1):
+        line = lines[number - 1]
+        stripped = line.strip()
+        if FENCE_RE.match(line):
+            flush()
+            in_fence = not in_fence
+            in_list = False
+            in_table = False
+            continue
+        if in_fence:
+            continue
+        if CODE_SHORTCODE_OPEN_RE.search(line) is not None:
+            flush()
+            in_code_shortcode = True
+            in_list = False
+            in_table = False
+            continue
+        if CODE_SHORTCODE_CLOSE_RE.search(line) is not None:
+            flush()
+            in_code_shortcode = False
+            continue
+        if in_code_shortcode:
+            continue
+        if not stripped:
+            flush()
+            in_list = False
+            in_table = False
+            continue
+        if HEADING_RE.match(line):
+            flush()
+            in_list = False
+            in_table = False
+            continue
+        if TABLE_ROW_RE.match(line):
+            flush()
+            in_table = True
+            continue
+        if in_table:
+            in_table = False
+        if SHORTCODE_LINE_RE.match(line) or stripped.startswith("<!--"):
+            flush()
+            continue
+        if stripped.startswith("<") and stripped.endswith(">"):
+            flush()
+            continue
+        if LIST_ITEM_RE.match(line):
+            flush()
+            in_list = True
+            continue
+        if in_list:
+            if line[:1].isspace():
+                continue
+            in_list = False
+        if not current:
+            start = number
+        current.append(stripped)
+
+    flush()
+    return paragraphs
+
+
+def prose_paragraph_metrics(paragraph: str) -> tuple[int, int, int]:
+    """Return (inline code tokens, dash definitions, length) for a paragraph.
+
+    Glossary bodies inside ``define`` shortcodes are removed first: they are
+    dictionary-style tooltips, not running narrative.
+    """
+    text = DEFINE_BLOCK_RE.sub(" ", paragraph)
+    text = SHORTCODE_TAG_RE.sub(" ", text)
+    code_tokens = len(INLINE_CODE_RE.findall(text))
+    dash_count = len(DASH_ENUM_RE.findall(text))
+    return code_tokens, dash_count, len(text)
+
+
+def check_markdown_paragraph_density(
+    path: Path, text: str, reporter: Reporter
+) -> None:
+    """Reject prose paragraphs that are really dense enumerations."""
+    for start, paragraph in collect_prose_paragraphs(text):
+        code_tokens, dash_count, length = prose_paragraph_metrics(paragraph)
+        reason = ""
+        if dash_count >= DENSE_DASHES:
+            reason = f"{dash_count} definitions of the form 'X — ...'"
+        elif (
+            code_tokens >= DENSE_CODE_WITH_DASHES
+            and dash_count >= DENSE_DASH_PAIR
+        ):
+            reason = (
+                f"{code_tokens} inline-code fragments and "
+                f"{dash_count} definitions of the form 'X — ...'"
+            )
+        elif code_tokens >= DENSE_CODE_TOKENS and length >= DENSE_CODE_LENGTH:
+            reason = f"{code_tokens} inline-code fragments in {length} characters"
+        elif (
+            code_tokens >= DENSE_CODE_WITH_LENGTH and length >= DENSE_LENGTH
+        ):
+            reason = f"{code_tokens} inline-code fragments in {length} characters"
+        elif length >= DENSE_WALL_LENGTH:
+            reason = f"a wall of text {length} characters long"
+        if not reason:
+            continue
+        reporter.error(
+            path,
+            start,
+            "prose paragraph is a dense enumeration "
+            f"({reason}); use a bullet list or a compact table",
+        )
+
+
 def check_markdown_spdx(path: Path, text: str, reporter: Reporter) -> None:
     """Check SPDX lines inside fenced blocks and ``{{< code >}}`` shortcodes."""
     lines = text.splitlines()
@@ -609,6 +770,7 @@ def check_markdown_spdx(path: Path, text: str, reporter: Reporter) -> None:
 
 def check_markdown(path: Path, text: str, reporter: Reporter) -> None:
     check_markdown_spdx(path, text, reporter)
+    check_markdown_paragraph_density(path, text, reporter)
     for match in DEFINE_RE.finditer(text):
         args = match.group(1)
         line_number = text.count("\n", 0, match.start()) + 1
