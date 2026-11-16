@@ -16,12 +16,14 @@ section .text
     global _start
 
 _start:
+    ; syscall: write(STDOUT, msg, msg_len)
     mov eax, SYS_WRITE
     mov edi, STDOUT
     lea rsi, [msg]
     mov edx, msg_len
     syscall
 
+    ; syscall: exit(0)
     mov eax, SYS_EXIT
     xor edi, edi
     syscall

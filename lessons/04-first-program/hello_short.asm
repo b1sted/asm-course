@@ -15,12 +15,15 @@ section .text
     global _start
 
 _start:
+    ; Нарочно прошу 5 байт вместо всех четырнадцати: печатается только "hello".
+    ; syscall: write(STDOUT, message, 5)
     mov eax, SYS_WRITE
     mov edi, STDOUT
     lea rsi, [message]
-    mov edx, 5                      ; пять байт вместо всех четырнадцати
+    mov edx, 5
     syscall
 
+    ; syscall: exit(rax)
     mov rdi, rax
     mov eax, SYS_EXIT
     syscall

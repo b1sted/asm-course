@@ -16,6 +16,8 @@ _start:
     mov al, 0x77
     mov ah, 0x88
     mov rax, 42
+
+    ; syscall: exit(0)
     mov eax, SYS_EXIT
     xor edi, edi
     syscall

@@ -9,6 +9,8 @@ section .text
 
 _start:
     mov r8b, ah
+
+    ; syscall: exit(0)
     mov eax, 60
     xor edi, edi
     syscall

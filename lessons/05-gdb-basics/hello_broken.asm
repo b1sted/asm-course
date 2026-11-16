@@ -22,12 +22,15 @@ section .text
 ; Портит: rax, rdi, rsi, rdx, rcx, r11 (контракт syscall)
 ; ------------------------------------------------------------------------------
 _start:
+    ; Длина посчитана вручную: 16 вместо 17 байт, последний байт не дойдёт до stdout.
+    ; syscall: write(STDOUT, message, 16)
     mov eax, SYS_WRITE
     mov edi, STDOUT
     lea rsi, [message]
-    mov edx, 16                     ; длина посчитана вручную, а не через equ
+    mov edx, 16
     syscall
 
+    ; syscall: exit(0)
     mov edi, 0
     mov eax, SYS_EXIT
     syscall

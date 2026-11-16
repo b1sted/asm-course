@@ -22,13 +22,15 @@ section .text
 ; Портит: rax, rdi, rsi, rdx, rcx, r11 (контракт syscall)
 ; ------------------------------------------------------------------------------
 _start:
-    mov eax, SYS_WRITE              ; номер сискола: write
-    mov edi, STDOUT                 ; fd = 1, стандартный вывод
-    lea rsi, [message]              ; адрес первого байта строки
-    mov edx, message_len            ; длина в байтах, а не «до нуля»
+    ; syscall: write(STDOUT, message, message_len)
+    mov eax, SYS_WRITE
+    mov edi, STDOUT
+    lea rsi, [message]
+    mov edx, message_len
     syscall
 
-    mov rdi, rax                    ; код возврата = число записанных байт
+    ; syscall: exit(rax)
+    mov rdi, rax
     mov eax, SYS_EXIT
     syscall
 

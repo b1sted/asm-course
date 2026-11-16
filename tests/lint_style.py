@@ -9,7 +9,8 @@ The script implements the machine-checkable rules from CODE_STYLEGUIDE.md:
   line 2 is strictly empty; no SPDX header may use any other identifier;
 * NASM: no tabs/CRLF, 100 columns, mandatory ``default rel``, four-space
   indentation of data and instructions, labels in column 0, explicit memory
-  operand size where it cannot be inferred, and the GNU-stack note;
+  operand size where it cannot be inferred, the GNU-stack note, and a
+  ``; syscall: name(args)`` header comment around every ``syscall`` block;
 * C99: no tabs/CRLF, 100 columns, clang-format, strict syntax check with
   ``-std=c99 -Wall -Wextra -Werror -pedantic`` and include guards;
 * Markdown: ``define`` shortcode rules, SPDX blank-line rule in code
@@ -82,6 +83,10 @@ GNU_STACK_RE = re.compile(
     re.MULTILINE,
 )
 GNU_STACK_MARKER = "; lint:allow-missing-gnu-stack"
+SYSCALL_INSN_RE = re.compile(r"^(?:syscall|int\s+0x80)$", re.IGNORECASE)
+SYSCALL_HEADER_RE = re.compile(
+    r"^    ;\s*syscall:\s*[A-Za-z_][A-Za-z0-9_]*\(.*\)\s*$"
+)
 SIZE_RE = re.compile(
     r"\b(?:byte|word|dword|qword|tword|oword|yword|zword)\b", re.IGNORECASE
 )
@@ -384,6 +389,55 @@ def check_memory_sizes(path: Path, line_number: int, code: str, reporter: Report
         )
 
 
+def check_syscall_blocks(path: Path, lines: list[str], reporter: Reporter) -> None:
+    """Require a C-style header comment and blank lines around syscall blocks."""
+    for index, line in enumerate(lines):
+        code = line.split(";", 1)[0].strip()
+        if not SYSCALL_INSN_RE.match(code):
+            continue
+
+        block_start = index
+        cursor = index - 1
+        while cursor >= 0:
+            previous = lines[cursor]
+            previous_code = previous.split(";", 1)[0].strip()
+            if (
+                not previous_code
+                or previous.strip().startswith(";")
+                or LABEL_RE.match(previous)
+                or not previous.startswith("    ")
+            ):
+                break
+            block_start = cursor
+            cursor -= 1
+
+        header = lines[block_start - 1] if block_start > 0 else ""
+        if not SYSCALL_HEADER_RE.match(header):
+            reporter.error(
+                path,
+                index + 1,
+                'syscall block needs a header comment '
+                '"    ; syscall: name(arg1, ...)" indented by 4 spaces',
+            )
+
+        if block_start >= 2:
+            before = lines[block_start - 2]
+            before_code = before.split(";", 1)[0].strip()
+            if before_code and not LABEL_RE.match(before):
+                reporter.error(
+                    path,
+                    block_start,
+                    "syscall block must be preceded by a blank line",
+                )
+
+        if index + 1 < len(lines) and lines[index + 1].strip():
+            reporter.error(
+                path,
+                index + 1,
+                "syscall block must be followed by a blank line",
+            )
+
+
 def check_asm(path: Path, text: str, reporter: Reporter) -> None:
     check_license_header(path, text, reporter)
     lines = text.splitlines()
@@ -460,6 +514,8 @@ def check_asm(path: Path, text: str, reporter: Reporter) -> None:
                 continue
             code = line.split(";", 1)[0]
             check_memory_sizes(path, index, code.strip(), reporter)
+
+    check_syscall_blocks(path, lines, reporter)
 
 
 def check_c_sources(path: Path, text: str, reporter: Reporter) -> None:
