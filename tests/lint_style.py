@@ -8,9 +8,11 @@ The script implements the machine-checkable rules from CODE_STYLEGUIDE.md:
   file is ``SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0`` and
   line 2 is strictly empty; no SPDX header may use any other identifier;
 * NASM: no tabs/CRLF, 100 columns, mandatory ``default rel``, four-space
-  indentation of data and instructions, labels in column 0, explicit memory
-  operand size where it cannot be inferred, the GNU-stack note, and a
-  ``; syscall: name(args)`` header comment around every ``syscall`` block;
+  indentation of data and instructions, labels in column 0, no blank line
+  right after a ``.text`` label (the blank line belongs before the label),
+  explicit memory operand size where it cannot be inferred, the GNU-stack
+  note, and a ``; syscall: name(args)`` header comment around every
+  ``syscall`` block;
 * C99: no tabs/CRLF, 100 columns, clang-format, strict syntax check with
   ``-std=c99 -Wall -Wextra -Werror -pedantic`` and include guards;
 * Markdown: ``define`` shortcode rules, SPDX blank-line rule in code
@@ -75,6 +77,7 @@ MAX_LINE_LENGTH = 100
 MAX_LINE_LENGTH_SUFFIXES = ASM_SUFFIXES | C_SUFFIXES
 
 LABEL_RE = re.compile(r"^[A-Za-z_.$?@~][A-Za-z0-9_.$?@~]*:")
+TEXT_LABEL_RE = re.compile(r"^[A-Za-z_.][A-Za-z0-9_.]*:\s*(?:;.*)?$")
 SECTION_RE = re.compile(r"^section\s+([^\s]+)")
 GLOBAL_RE = re.compile(r"^(global|extern)\b")
 DEFAULT_REL_RE = re.compile(r"^default\s+rel\b", re.MULTILINE)
@@ -499,6 +502,15 @@ def check_asm(path: Path, text: str, reporter: Reporter) -> None:
 
         if section == ".text":
             if LABEL_RE.match(line):
+                if TEXT_LABEL_RE.match(line) and index < len(lines):
+                    if not lines[index].strip():
+                        reporter.error(
+                            path,
+                            index,
+                            "blank line after a .text label is forbidden; "
+                            "put the blank line before the label and start "
+                            "with an instruction or comment",
+                        )
                 continue
             if not line.startswith("    "):
                 reporter.error(
