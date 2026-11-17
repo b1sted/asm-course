@@ -1,7 +1,6 @@
 ; SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-; hello_broken.asm — hello-программа с ошибкой в длине буфера.
-; Программа печатает 16 байт вместо 17: последний байт не доходит до stdout.
+; hello_broken.asm — hello-программа из урока 04 для сессии отладки.
 
 default rel
 
@@ -22,7 +21,7 @@ section .text
 ; Портит: rax, rdi, rsi, rdx, rcx, r11 (контракт syscall)
 ; ------------------------------------------------------------------------------
 _start:
-    ; Длина посчитана вручную: 16 вместо 17 байт, последний байт не дойдёт до stdout.
+    ; Длина передаётся отдельным аргументом write; её значение предстоит проверить.
     ; syscall: write(STDOUT, message, 16)
     mov eax, SYS_WRITE
     mov edi, STDOUT
