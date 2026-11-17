@@ -18,8 +18,10 @@ The script implements the machine-checkable rules from CODE_STYLEGUIDE.md:
 * Markdown: ``define`` shortcode rules, SPDX blank-line rule in code
   snippets, banned wording from STYLEGUIDE.md, a paragraph-density
   heuristic that rejects "walls of text" made of inline-code enumerations,
-  and the strict "Типичные сбои" layout (bold ``Факт``/``Причина``/
-  ``Лечение`` labels on their own hard-broken lines, no ``&nbsp;``).
+  the ban on raw ``$$`` display math (formulas must use the theme's
+  ``equation``/``where`` shortcodes), and the strict "Типичные сбои" layout
+  (bold ``Факт``/``Причина``/``Лечение`` labels on their own hard-broken
+  lines, no ``&nbsp;``).
 
 Files that intentionally demonstrate undefined behaviour (``*_bad.c``,
 ``ub_*.c``) and compiler-extension files (``ext_*.c``) are exempt from the
@@ -217,6 +219,7 @@ DEFINE_BLOCK_RE = re.compile(
     re.DOTALL,
 )
 SHORTCODE_TAG_RE = re.compile(r"\{\{[<%].*?[>%]\}\}", re.DOTALL)
+RAW_DISPLAY_MATH_RE = re.compile(r"\$\$")
 
 # Paragraph-density thresholds. A paragraph that accumulates several inline
 # code fragments (or several "X — ..." definitions) is an enumeration that
@@ -1019,8 +1022,46 @@ def check_markdown_spdx(path: Path, text: str, reporter: Reporter) -> None:
             )
 
 
+def check_markdown_raw_display_math(
+    path: Path, text: str, reporter: Reporter
+) -> None:
+    """Forbid raw ``$$...$$`` display math outside the ``equation`` shortcode.
+
+    The biforma theme renders display formulas through ``{{< equation >}}``,
+    which adds numbering and anchors. A raw ``$$`` block bypasses that layer,
+    so the same formula gets no number and no ``eqref`` target. Fenced code
+    and ``{{< code >}}`` snippets are quotes and are skipped.
+    """
+    in_fence = False
+    in_code_shortcode = False
+    for index, line in enumerate(text.splitlines(), start=1):
+        if FENCE_RE.match(line):
+            in_fence = not in_fence
+            continue
+        if in_fence:
+            continue
+        if CODE_SHORTCODE_OPEN_RE.search(line) is not None:
+            in_code_shortcode = CODE_SHORTCODE_CLOSE_RE.search(line) is None
+            continue
+        if CODE_SHORTCODE_CLOSE_RE.search(line) is not None:
+            in_code_shortcode = False
+            continue
+        if in_code_shortcode:
+            continue
+        without_inline_code = INLINE_CODE_RE.sub("", line)
+        if RAW_DISPLAY_MATH_RE.search(without_inline_code) is None:
+            continue
+        reporter.error(
+            path,
+            index,
+            'raw "$$" display math is forbidden; wrap the formula in '
+            "{{< equation >}} and put the variables in {{< where >}}",
+        )
+
+
 def check_markdown(path: Path, text: str, reporter: Reporter) -> None:
     check_markdown_spdx(path, text, reporter)
+    check_markdown_raw_display_math(path, text, reporter)
     check_markdown_paragraph_density(path, text, reporter)
     check_markdown_failure_sections(path, text, reporter)
     for match in DEFINE_RE.finditer(text):
