@@ -12,36 +12,36 @@ section .text
 _start:
     mov eax, 0xFFFFFFFF
     add eax, 1
-after_u32_wrap:
 
+after_u32_wrap:
     mov eax, 0x7FFFFFFF
     add eax, 1
-after_s32_overflow:
 
+after_s32_overflow:
     mov rax, 0xFFFFFFFFFFFFFFFF
     add rax, 1
-after_u64_wrap:
 
+after_u64_wrap:
     mov al, 0x80
     add al, 0x80
-after_u8_wrap:
 
+after_u8_wrap:
     mov ebx, 5
     sub ebx, 5
-after_sub_zero:
 
+after_sub_zero:
     mov eax, 100
     sub eax, 200
-after_sub_borrow:
 
+after_sub_borrow:
     mov eax, 0x2A
     cmp eax, 0x2A
-after_cmp_equal:
 
+after_cmp_equal:
     mov ebx, 0xF0
     test ebx, 0x0F
-after_test_zero:
 
+after_test_zero:
     ; syscall: exit(0)
     mov eax, SYS_EXIT
     xor edi, edi

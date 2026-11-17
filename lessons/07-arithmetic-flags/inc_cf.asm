@@ -13,6 +13,7 @@ _start:
     clc
     mov eax, 0xFFFFFFFF
     inc eax
+
 after_inc:
     pushfq
     pop r8
@@ -21,6 +22,7 @@ after_inc:
     clc
     mov ecx, 0xFFFFFFFF
     add ecx, 1
+
 after_add:
     pushfq
     pop r9

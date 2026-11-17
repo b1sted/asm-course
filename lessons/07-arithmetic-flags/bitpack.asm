@@ -14,14 +14,14 @@ _start:
     mov ecx, 0x07
     shl eax, 4
     or eax, ecx
-after_pack:
 
+after_pack:
     mov r8d, eax
     mov edx, eax
     and edx, 0x0F
     shr eax, 4
-after_unpack:
 
+after_unpack:
     ; syscall: exit(packed_byte)
     mov eax, SYS_EXIT
     mov edi, r8d

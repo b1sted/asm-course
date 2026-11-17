@@ -12,16 +12,16 @@ section .text
 _start:
     mov eax, 1
     shl eax, 4
-after_shl4:
 
+after_shl4:
     mov ecx, 1
     shl ecx, 32
-after_shl32:
 
+after_shl32:
     mov edx, 1
     shl rdx, 32
-after_shl64:
 
+after_shl64:
     mov edi, eax
 
     ; syscall: exit(result_of_shl4)
