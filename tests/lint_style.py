@@ -152,12 +152,30 @@ LEA_INSTRUCTIONS = {"lea"}
 SIZE_ALWAYS_REQUIRED_INSTRUCTIONS = {"movsx", "movsxd", "movzx"}
 BITS_32_RE = re.compile(r"^bits\s+32\b", re.MULTILINE)
 
-DEFINE_RE = re.compile(r"\{\{(?:<|%)\s*define\b(.*?)(?:>|%)\}\}", re.DOTALL)
-DEFINE_MODE_RE = re.compile(r"\bmode\s*=\s*[\"']([^\"']*)[\"']")
-DEFINE_TITLE_RE = re.compile(r"\btitle\s*=\s*[\"']")
-DEFINE_TITLE_VALUE_RE = re.compile(r"\btitle\s*=\s*[\"']([^\"']*)[\"']")
-DEFINE_TERM_RE = re.compile(r"\bterm\s*=\s*[\"']([^\"']*)[\"']")
-DEFINE_POSITIONAL_RE = re.compile(r"^\s*[\"']([^\"']*)[\"']")
+# Hugo shortcode parameters are delimited by double quotes or backticks (raw
+# strings); single quotes are not delimiters.  The value may contain ``>``
+# inside a quoted parameter, so the opening tag cannot be matched with a naive
+# non-greedy ``.*?>``.
+DEFINE_OPEN_PATTERN = (
+    r"\{\{(?:<|%)\s*define\b"
+    r"((?:[^>\"'`]|\"[^\"]*\"|'[^']*'|`[^`]*`)*)"
+    r"(?:>|%)\}\}"
+)
+DEFINE_RE = re.compile(DEFINE_OPEN_PATTERN)
+DEFINE_PARAM_RE = re.compile(
+    r"\b(?P<name>[A-Za-z_][\w-]*)\s*=\s*"
+    r"(?P<value>\"[^\"]*\"|'[^']*'|`[^`]*`)"
+)
+DEFINE_POSITIONAL_RE = re.compile(r"^\s*(\"[^\"]*\"|'[^']*'|`[^`]*`)")
+FENCED_CODE_RE = re.compile(
+    r"(?ms)^[ \t]*(`{3,}|~{3,})[^\n]*\n.*?^[ \t]*\1[ \t]*$"
+)
+CODE_SHORTCODE_BLOCK_RE = re.compile(
+    r"(?s)\{\{[<%]\s*code\b.*?[>%]\}\}.*?\{\{[<%]\s*/\s*code\s*[>%]\}\}"
+)
+SENTENCE_END_RE = re.compile(r"(?:[.!?…][»\"'”’)\]]*)\s+$")
+SENTENCE_END_AT_END_RE = re.compile(r"(?:[.!?…][»\"'”’)\]]*)$")
+LIST_MARKER_ONLY_RE = re.compile(r"^(?:[-*+]|\d+[.)])$")
 BANNED_HEADING_RE = re.compile(
     r"^#{1,6}[ \t]+Итог[ \t]+и[ \t]+крючок[ \t]*$", re.IGNORECASE | re.MULTILINE
 )
@@ -215,7 +233,7 @@ HEADING_RE = re.compile(r"^\s{0,3}#{1,6}\s")
 TABLE_ROW_RE = re.compile(r"^\s*\|")
 SHORTCODE_LINE_RE = re.compile(r"^\s*\{\{[<%].*?[>%]\}\}\s*$")
 DEFINE_BLOCK_RE = re.compile(
-    r"\{\{[<%]\s*define\b.*?[>%]\}\}.*?\{\{[<%]\s*/\s*define\s*[>%]\}\}",
+    DEFINE_OPEN_PATTERN + r".*?\{\{(?:<|%)\s*/\s*define\s*(?:>|%)\}\}",
     re.DOTALL,
 )
 SHORTCODE_TAG_RE = re.compile(r"\{\{[<%].*?[>%]\}\}", re.DOTALL)
@@ -1059,40 +1077,118 @@ def check_markdown_raw_display_math(
         )
 
 
+def define_param(args: str, name: str) -> str | None:
+    """Return a quoted shortcode parameter value, unquoted."""
+    for match in DEFINE_PARAM_RE.finditer(args):
+        if match.group("name") == name:
+            value = match.group("value")
+            return value[1:-1]
+    return None
+
+
+def visible_text(fragment: str) -> str:
+    """Approximate the visible text of an inline Markdown/HTML fragment.
+
+    Inline code backticks are removed together with HTML tags, because both
+    are formatting.  The first remaining character is what the reader sees at
+    the start of the term.
+    """
+    fragment = re.sub(r"`([^`]*)`", r"\1", fragment)
+    fragment = re.sub(r"<[^>]+>", "", fragment)
+    return fragment.strip()
+
+
+def define_opens_sentence(text: str, start: int) -> bool:
+    """Whether a define block at ``start`` opens a sentence or paragraph."""
+    line_start = text.rfind("\n", 0, start) + 1
+    prefix = text[line_start:start]
+    stripped = re.sub(r"^(?:>\s*)+", "", prefix).strip()
+    if stripped:
+        if LIST_MARKER_ONLY_RE.fullmatch(stripped):
+            return True
+        return SENTENCE_END_RE.search(prefix) is not None
+    before = text[:line_start].rstrip("\n")
+    if not before:
+        return True
+    previous = before.rsplit("\n", 1)[-1].strip()
+    if not previous:
+        return True
+    if (
+        HEADING_RE.match(previous)
+        or TABLE_ROW_RE.match(previous)
+        or previous.startswith("```")
+        or previous.startswith("~~~")
+        or SHORTCODE_LINE_RE.match(previous)
+    ):
+        return True
+    return SENTENCE_END_AT_END_RE.search(previous) is not None
+
+
+def define_is_standalone(text: str, start: int, end: int) -> bool:
+    """Whether the define block occupies its own line/paragraph."""
+    line_start = text.rfind("\n", 0, start) + 1
+    line_end = text.find("\n", end)
+    if line_end < 0:
+        line_end = len(text)
+    before = text[line_start:start].strip()
+    after = text[end:line_end].strip()
+    before = re.sub(r"^(?:>\s*)*(?:[-*+]|\d+[.)])$", "", before).strip()
+    return not before and not after
+
+
+def markdown_code_ranges(text: str) -> list[tuple[int, int]]:
+    """Return ranges occupied by fenced blocks and ``code`` shortcodes."""
+    ranges = [
+        (match.start(), match.end()) for match in FENCED_CODE_RE.finditer(text)
+    ]
+    ranges.extend(
+        (match.start(), match.end())
+        for match in CODE_SHORTCODE_BLOCK_RE.finditer(text)
+    )
+    return ranges
+
+
+def in_code_range(position: int, ranges: list[tuple[int, int]]) -> bool:
+    return any(start <= position < end for start, end in ranges)
+
+
 def check_markdown(path: Path, text: str, reporter: Reporter) -> None:
     check_markdown_spdx(path, text, reporter)
     check_markdown_raw_display_math(path, text, reporter)
     check_markdown_paragraph_density(path, text, reporter)
     check_markdown_failure_sections(path, text, reporter)
+    code_ranges = markdown_code_ranges(text)
     for match in DEFINE_RE.finditer(text):
+        if in_code_range(match.start(), code_ranges):
+            continue
         args = match.group(1)
         line_number = text.count("\n", 0, match.start()) + 1
-        mode_match = DEFINE_MODE_RE.search(args)
-        if mode_match is None:
+        mode = define_param(args, "mode")
+        if mode is None:
             reporter.error(
                 path,
                 line_number,
                 'define must set mode="modal" explicitly (inline mode is forbidden)',
             )
-        elif mode_match.group(1).strip().lower() != "modal":
+        elif mode.strip().lower() != "modal":
             reporter.error(
                 path,
                 line_number,
                 'define mode must be "modal"; inline mode is forbidden',
             )
-        if not DEFINE_TITLE_RE.search(args):
+
+        title = define_param(args, "title")
+        if title is None:
             reporter.error(
                 path, line_number, 'define must have a title="..." parameter'
             )
-
-        title: str | None = None
-        title_match = DEFINE_TITLE_VALUE_RE.search(args)
-        if title_match is not None:
-            title = title_match.group(1).strip()
+        else:
+            title = title.strip()
             if not title:
                 reporter.error(path, line_number, "define title must not be empty")
             else:
-                if not title[0].isupper():
+                title_visible = visible_text(title)
+                if title_visible[:1].isalpha() and title_visible[:1].islower():
                     reporter.error(
                         path,
                         line_number,
@@ -1105,37 +1201,57 @@ def check_markdown(path: Path, text: str, reporter: Reporter) -> None:
                         'define title must use the form "Term (short explanation)"',
                     )
 
-        term: str | None = None
-        term_match = DEFINE_TERM_RE.search(args)
-        if term_match is not None:
-            term = term_match.group(1)
-        else:
+        term = define_param(args, "term")
+        if term is None:
             positional_match = DEFINE_POSITIONAL_RE.match(args)
             if positional_match is not None:
-                term = positional_match.group(1)
+                term = positional_match.group(1)[1:-1]
         if term is not None:
             clean_term = term.strip()
             if not clean_term:
                 reporter.error(path, line_number, "define term must not be empty")
-            if "`" in clean_term:
-                reporter.error(
-                    path, line_number, "define term must not contain backticks"
-                )
-            if clean_term and title:
-                first_word = clean_term.split()[0]
-                is_acronym = len(first_word) > 1 and first_word.isupper()
-                dictionary_form = re.split(r"\s*\(", title, maxsplit=1)[0].strip()
+            else:
+                visible_term = visible_text(clean_term)
                 if (
-                    clean_term[:1].isupper()
-                    and not is_acronym
-                    and clean_term.lower() == dictionary_form.lower()
+                    visible_term[:1].isalpha()
+                    and visible_term[:1].islower()
+                    and define_opens_sentence(text, match.start())
                 ):
                     reporter.error(
                         path,
                         line_number,
-                        "define term repeats the dictionary form from title; "
-                        "use the case required by the sentence",
+                        "define term opens a sentence with a lowercase letter; "
+                        "prefix it with a capitalised word "
+                        '(e.g. "Инструкции {{< define ... >}}")',
                     )
+                if title:
+                    first_word = visible_term.split()[0]
+                    is_acronym = len(first_word) > 1 and first_word.isupper()
+                    dictionary_form = re.split(
+                        r"\s*\(", title, maxsplit=1
+                    )[0].strip()
+                    if (
+                        visible_term[:1].isupper()
+                        and not is_acronym
+                        and visible_term.lower() == dictionary_form.lower()
+                    ):
+                        reporter.error(
+                            path,
+                            line_number,
+                            "define term repeats the dictionary form from title; "
+                            "use the case required by the sentence",
+                        )
+
+    for match in DEFINE_BLOCK_RE.finditer(text):
+        if in_code_range(match.start(), code_ranges):
+            continue
+        if define_is_standalone(text, match.start(), match.end()):
+            reporter.error(
+                path,
+                text.count("\n", 0, match.start()) + 1,
+                "define must be embedded in a sentence: a block alone on its "
+                "line/paragraph is forbidden",
+            )
 
     for number, line in iter_prose_lines(text):
         if not line:
@@ -1218,12 +1334,14 @@ def define_terms(text: str) -> str:
     seen: set[str] = set()
     for match in DEFINE_RE.finditer(text):
         args = match.group(1)
-        term_match = DEFINE_TERM_RE.search(args)
-        if term_match is not None:
-            term = term_match.group(1)
-        else:
+        term = define_param(args, "term")
+        if term is None:
             positional_match = DEFINE_POSITIONAL_RE.match(args)
-            term = positional_match.group(1) if positional_match is not None else ""
+            term = (
+                positional_match.group(1)[1:-1]
+                if positional_match is not None
+                else ""
+            )
         term = term.strip()
         if term and term not in seen:
             seen.add(term)
