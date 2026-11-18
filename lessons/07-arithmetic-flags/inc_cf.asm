@@ -1,6 +1,8 @@
 ; SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 ; inc_cf.asm — inc не трогает CF, add трогает; оба бита уходят в код возврата.
+; pushfq/pop временно сохраняют RFLAGS в стек и снимают снимок в регистр,
+; чтобы прочитать бит CF; устройство стека разбирается в уроке 09.
 
 default rel
 
