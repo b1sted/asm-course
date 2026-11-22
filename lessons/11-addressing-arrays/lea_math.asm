@@ -25,10 +25,12 @@ _start:
     mov rcx, 3
 
     lea rax, [rbx + rcx * 4 + 8]
+
 after_index:
     mov edx, dword [rax]
 
     lea rsi, [rbx + rcx * 8]
+
 after_scale:
     mov edi, edx
 
