@@ -10,9 +10,10 @@ The script implements the machine-checkable rules from CODE_STYLEGUIDE.md:
 * NASM: no tabs/CRLF, 100 columns, mandatory ``default rel``, four-space
   indentation of data and instructions, labels in column 0, no blank line
   right after a ``.text`` label (the blank line belongs before the label),
-  explicit memory operand size where it cannot be inferred, the GNU-stack
-  note, and a ``; syscall: name(args)`` header comment around every
-  ``syscall`` block;
+  explicit memory operand size where it cannot be inferred (a deliberate
+  ambiguous-size demo may opt out with ``; lint:allow-ambiguous-size``), the
+  GNU-stack note, and a ``; syscall: name(args)`` header comment around
+  every ``syscall`` block;
 * C99: no tabs/CRLF, 100 columns, clang-format, strict syntax check with
   ``-std=c99 -Wall -Wextra -Werror -pedantic`` and include guards;
 * Markdown: ``define`` shortcode rules, SPDX blank-line rule in code
@@ -88,6 +89,7 @@ GNU_STACK_RE = re.compile(
     re.MULTILINE,
 )
 GNU_STACK_MARKER = "; lint:allow-missing-gnu-stack"
+AMBIGUOUS_SIZE_MARKER = "; lint:allow-ambiguous-size"
 SYSCALL_INSN_RE = re.compile(r"^(?:syscall|int\s+0x80)$", re.IGNORECASE)
 SYSCALL_HEADER_RE = re.compile(
     r"^    ;\s*syscall:\s*[A-Za-z_][A-Za-z0-9_]*\(.*\)\s*$"
@@ -544,6 +546,8 @@ def check_asm(path: Path, text: str, reporter: Reporter) -> None:
                 reporter.error(
                     path, index, "instruction must use exactly 4 spaces of indentation"
                 )
+                continue
+            if AMBIGUOUS_SIZE_MARKER in line:
                 continue
             code = line.split(";", 1)[0]
             check_memory_sizes(path, index, code.strip(), reporter)
