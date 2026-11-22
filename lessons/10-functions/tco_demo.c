@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 
-/* tco_demo.c — хвостовая рекурсия: -O0 оставляет call, -O2 сворачивает в цикл. */
+/* tco_demo.c — рекурсия: -O0 оставляет call, -O2 сворачивает в цикл. */
 
 #include <inttypes.h>
 #include <stdint.h>
