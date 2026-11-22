@@ -10,6 +10,9 @@ vgcore.*
 __pycache__/
 .cache/
 .vscode/
+# The exception keeps the lesson 27 workspace configs tracked.
+!lessons/27-advanced-debugging/.vscode/
+!lessons/27-advanced-debugging/.vscode/*.json
 
 # Hugo output when the lesson is rendered next to the site.
 public/
