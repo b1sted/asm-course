@@ -1,0 +1,55 @@
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+
+# Lesson 27: hardware watchpoints, DWARF CFI unwinding and perf profiling.
+
+NASM := nasm
+LD := ld
+CC := gcc
+OUT := build
+CFLAGS := -std=c99 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -pedantic
+CFLAGS += -g -O0
+SANITIZE := -fsanitize=address,undefined -fno-omit-frame-pointer
+PERF_EVENTS := cycles:u,instructions:u,branches:u
+
+.PHONY: build test leaks perf clean
+
+build: $(OUT)/hello $(OUT)/watch $(OUT)/cfi_demo
+
+$(OUT)/%.o: %.asm
+	@mkdir -p $(OUT)
+	$(NASM) -f elf64 -g -F dwarf -o $@ $<
+
+$(OUT)/%: $(OUT)/%.o
+	$(LD) -o $@ $<
+
+$(OUT)/cfi_demo: cfi_demo.c cfi_demo.S
+	@mkdir -p $(OUT)
+	$(CC) $(CFLAGS) -no-pie -o $@ cfi_demo.c cfi_demo.S
+
+test: build
+	@set -eu; \
+		./$(OUT)/hello | grep -qx 'hello, gdb'; \
+		./$(OUT)/watch; \
+		with=$$(gdb -q --nx -batch -ex run -ex bt --args ./$(OUT)/cfi_demo with 2>&1); \
+		echo "$$with" | grep -q 'asm_fault'; \
+		echo "$$with" | grep -q 'asm_with_cfi'; \
+		echo "$$with" | grep -q 'in main'; \
+		without=$$(gdb -q --nx -batch -ex run -ex bt --args ./$(OUT)/cfi_demo without 2>&1); \
+		echo "$$without" | grep -q 'asm_without_cfi'; \
+		echo "$$without" | grep -q '??'; \
+		echo "27-advanced-debugging: GDB frames and CFI checks OK"
+
+perf: $(OUT)/watch
+	perf stat -r 5 -e $(PERF_EVENTS) ./$(OUT)/watch
+
+leaks: cfi_demo.c cfi_demo.S
+	@mkdir -p $(OUT)
+	$(CC) $(CFLAGS) $(SANITIZE) -no-pie -o $(OUT)/cfi_demo_asan cfi_demo.c cfi_demo.S
+	@set -eu; \
+		ulimit -c 0; \
+		ASAN_OPTIONS=handle_segv=0:detect_leaks=0 ./$(OUT)/cfi_demo_asan with >/dev/null 2>&1 || \
+			test $$? -eq 139; \
+		echo "27-advanced-debugging: ASan/UBSan build OK"
+
+clean:
+	rm -rf $(OUT)

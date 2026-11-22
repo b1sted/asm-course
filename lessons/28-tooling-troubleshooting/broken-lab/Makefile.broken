@@ -1,0 +1,6 @@
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+
+# broken-lab/Makefile.broken — рецепт с отступом из пробелов.
+
+all:
+    @echo broken

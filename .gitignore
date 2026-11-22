@@ -36,6 +36,9 @@ compile_commands.json
 
 # Editors and OS metadata
 .vscode/
+# ... except the lesson 27 workspace configs, which are part of the lesson.
+!lessons/27-advanced-debugging/.vscode/
+!lessons/27-advanced-debugging/.vscode/*.json
 .idea/
 *.swp
 *.swo

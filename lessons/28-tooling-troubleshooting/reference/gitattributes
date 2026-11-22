@@ -1,0 +1,14 @@
+# Normalize text to LF in the repository and in working trees.
+* text=auto eol=lf
+
+*.c      text eol=lf
+*.h      text eol=lf
+*.asm    text eol=lf
+*.S      text eol=lf
+*.sh     text eol=lf
+Makefile text eol=lf
+*.md     text eol=lf
+*.json   text eol=lf
+
+# Fixtures that must keep their original bytes.
+hello_crlf -text -eol
