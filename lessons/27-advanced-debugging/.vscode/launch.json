@@ -1,0 +1,49 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Debug hello.asm",
+      "type": "cppdbg",
+      "request": "launch",
+      "program": "${workspaceFolder}/build/hello",
+      "args": [],
+      "stopAtEntry": false,
+      "cwd": "${workspaceFolder}",
+      "environment": [],
+      "externalConsole": false,
+      "MIMode": "gdb",
+      "miDebuggerPath": "/usr/bin/gdb",
+      "miDebuggerArgs": "-nx",
+      "preLaunchTask": "build-lesson",
+      "setupCommands": [
+        {
+          "description": "Intel syntax in the disassembly view",
+          "text": "set disassembly-flavor intel",
+          "ignoreFailures": true
+        }
+      ]
+    },
+    {
+      "name": "Debug cfi_demo without CFI",
+      "type": "cppdbg",
+      "request": "launch",
+      "program": "${workspaceFolder}/build/cfi_demo",
+      "args": ["without"],
+      "stopAtEntry": false,
+      "cwd": "${workspaceFolder}",
+      "environment": [],
+      "externalConsole": false,
+      "MIMode": "gdb",
+      "miDebuggerPath": "/usr/bin/gdb",
+      "miDebuggerArgs": "-nx",
+      "preLaunchTask": "build-lesson",
+      "setupCommands": [
+        {
+          "description": "Intel syntax in the disassembly view",
+          "text": "set disassembly-flavor intel",
+          "ignoreFailures": true
+        }
+      ]
+    }
+  ]
+}
