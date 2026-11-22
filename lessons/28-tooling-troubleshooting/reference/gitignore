@@ -1,0 +1,16 @@
+# Build artifacts and crash dumps stay out of the repository.
+build/
+*.o
+*.out
+core
+core.*
+vgcore.*
+
+# Python and editor caches.
+__pycache__/
+.cache/
+.vscode/
+
+# Hugo output when the lesson is rendered next to the site.
+public/
+.hugo_build.lock
