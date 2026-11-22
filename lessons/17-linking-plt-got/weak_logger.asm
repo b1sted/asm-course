@@ -4,6 +4,9 @@
 
 default rel
 
+%define SYS_WRITE 1
+%define STDERR 2
+
 section .rodata
     logger_msg: db "logger: weak asm_log_value", 10
     logger_len: equ $ - logger_msg
@@ -13,14 +16,14 @@ section .text
 
 ; ------------------------------------------------------------------------------
 ; void asm_log_value(int32_t value)
-; Вход:  edi = value
+; Вход:  edi = value (значение не используется, важен только факт вызова)
 ; Выход: нет; пишет строку в stderr
 ; Портит: rax, rcx, rdx, rsi, rdi, r11 (syscall)
 ; ------------------------------------------------------------------------------
 asm_log_value:
     ; syscall: write(STDERR, logger_msg, logger_len)
-    mov eax, 1
-    mov edi, 2
+    mov eax, SYS_WRITE
+    mov edi, STDERR
     lea rsi, [logger_msg]
     mov edx, logger_len
     syscall

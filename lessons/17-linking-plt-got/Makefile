@@ -37,7 +37,7 @@ $(OUT)/relocs.txt: $(OUT)/main_weak
 	$(READELF) -W -r $< >$@
 
 $(OUT)/plt.txt: $(OUT)/main_weak
-	$(OBJDUMP) -d -j .plt $< >$@
+	$(OBJDUMP) -d -M intel -j .plt $< >$@
 
 test: build
 	@set -eu; \
@@ -53,6 +53,8 @@ test: build
 		ar t $(OUT)/libmath.a | grep -q '^math\.o$$'; \
 		grep -q 'R_X86_64_JUMP_SLOT.*puts' $(OUT)/relocs.txt; \
 		grep -q 'R_X86_64_JUMP_SLOT.*exit' $(OUT)/relocs.txt; \
+		$(READELF) -W -r $(OUT)/main_noweak | \
+			grep -q 'R_X86_64_GLOB_DAT.*asm_log_value'; \
 		grep -q '<puts@plt>:' $(OUT)/plt.txt; \
 		grep -q '<exit@plt>:' $(OUT)/plt.txt; \
 		echo "17-linking-plt-got: weak symbol and PLT/GOT OK"
