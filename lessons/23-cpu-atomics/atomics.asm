@@ -67,7 +67,7 @@ asm_spin_unlock:
 ; void asm_futex_lock(uint32_t *lock)
 ; Вход:  rdi = адрес слова блокировки
 ; Выход: нет
-; Портит: rax, rcx, rsi, rdx, r11 (сискол затирает rcx и r11)
+; Портит: rax, rcx, rsi, rdx, r10, r11 (сискол затирает rcx и r11)
 ; ------------------------------------------------------------------------------
 asm_futex_lock:
     mov ecx, 1
@@ -79,10 +79,11 @@ asm_futex_lock:
     cmp dword [rdi], 0
     je .acquire
 
-    ; syscall: futex(lock, FUTEX_WAIT, 1)
+    ; syscall: futex(lock, FUTEX_WAIT, 1, NULL)
     mov eax, SYS_FUTEX
     mov esi, FUTEX_WAIT
     mov edx, 1
+    xor r10d, r10d
     syscall
 
 .acquire:

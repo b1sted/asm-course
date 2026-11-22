@@ -7,7 +7,7 @@ default rel
 section .tbss
     align 8
     global tls_counter
-tls_counter: resq 1
+    tls_counter: resq 1
 
 section .text
     global asm_tls_bump
