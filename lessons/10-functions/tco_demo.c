@@ -11,6 +11,7 @@ static uint64_t sum_down(uint64_t n)
     if (n == 0) {
         return 0;
     }
+
     return n + sum_down(n - 1);
 }
 
@@ -20,5 +21,6 @@ int main(void)
     uint64_t total = sum_down(n);
 
     printf("sum_down(%" PRIu64 ") = %" PRIu64 "\n", n, total);
+
     return 0;
 }

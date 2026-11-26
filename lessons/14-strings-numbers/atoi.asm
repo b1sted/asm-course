@@ -17,6 +17,7 @@ section .text
 asm_atoi:
     xor eax, eax
     xor r8d, r8d
+
     cmp byte [rdi], '-'
     jne .digits
     mov r8d, 1
@@ -27,6 +28,7 @@ asm_atoi:
     sub ecx, '0'
     cmp ecx, 9
     ja .done
+
     imul rax, rax, 10
     add rax, rcx
     inc rdi

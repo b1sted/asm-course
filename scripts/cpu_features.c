@@ -56,6 +56,7 @@ static cpuid_result_t cpuid_leaf(uint32_t leaf, uint32_t subleaf)
     result.ebx = out[1];
     result.ecx = out[2];
     result.edx = out[3];
+
     return result;
 }
 
@@ -69,6 +70,7 @@ static const char *yes_no(bool value)
     if (value) {
         return "yes";
     }
+
     return "no";
 }
 
@@ -83,12 +85,15 @@ static const char *isa_level(const feature_bits_t *f, uint64_t xcr0)
     if (v4) {
         return "x86-64-v4";
     }
+
     if (v3) {
         return "x86-64-v3";
     }
+
     if (v2) {
         return "x86-64-v2";
     }
+
     return "x86-64-v1";
 }
 
@@ -151,6 +156,7 @@ int main(void)
     if (base_family == 0xFU) {
         family = base_family + ext_family;
     }
+
     if (base_family == 0x6U || base_family == 0xFU) {
         model = base_model + (ext_model << 4);
     }
@@ -177,31 +183,40 @@ int main(void)
         printf("cpu_features: cpuid leaf 1 unavailable\n");
         ok = false;
     }
+
     if (!f.sse2) {
         printf("cpu_features: sse2 missing\n");
         ok = false;
     }
+
     if (f.osxsave && (xcr0 & 0x1U) == 0) {
         printf("cpu_features: xcr0 x87 state is off\n");
         ok = false;
     }
+
     if (f.avx && (xcr0 & 0x6U) != 0x6U) {
         printf("cpu_features: avx advertised but xcr0 mask is 0x%016" PRIX64 "\n", xcr0);
         ok = false;
     }
+
     if (f.avx512f && (xcr0 & 0xE6U) != 0xE6U) {
         printf("cpu_features: avx512f advertised but xcr0 mask is 0x%016" PRIX64 "\n", xcr0);
         ok = false;
     }
+
     if ((f.avx512ifma || f.avx512vbmi || f.avx512vnni || f.avx512bitalg || f.avx512vpopcntdq) &&
         !f.avx512f) {
         printf("cpu_features: avx512 extension without avx512f\n");
         ok = false;
     }
+
     if (!ok) {
         printf("cpu_features: fail\n");
+
         return 1;
     }
+
     printf("cpu_features: ok\n");
+
     return 0;
 }

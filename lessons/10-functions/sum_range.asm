@@ -39,6 +39,7 @@ frame_probe:
 
 .done:
     leave
+
     ret
 
 _start:

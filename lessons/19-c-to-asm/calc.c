@@ -14,6 +14,7 @@ int64_t calc_sum(const int32_t *arr, size_t len)
     for (i = 0; i < len; i++) {
         total += arr[i];
     }
+
     return total;
 }
 

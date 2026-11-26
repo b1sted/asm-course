@@ -21,6 +21,7 @@ static uint64_t now_ns(void)
     struct timespec ts = {0, 0};
 
     clock_gettime(CLOCK_MONOTONIC, &ts);
+
     return (uint64_t)ts.tv_sec * 1000000000ull + (uint64_t)ts.tv_nsec;
 }
 
@@ -32,6 +33,7 @@ static uint32_t next_rand(uint32_t *state)
     x ^= x >> 17;
     x ^= x << 5;
     *state = x;
+
     return x;
 }
 
@@ -43,9 +45,11 @@ static int32_t compare_i32(const void *lhs, const void *rhs)
     if (a < b) {
         return -1;
     }
+
     if (a > b) {
         return 1;
     }
+
     return 0;
 }
 
@@ -63,10 +67,12 @@ static double bench_ns_per_elem(int32_t (*fn)(const int32_t *, size_t), const in
         sink = fn(arr, len);
         elapsed = now_ns() - start;
         per_elem = (double)elapsed / (double)len;
+
         if (per_elem < best) {
             best = per_elem;
         }
     }
+
     return best;
 }
 
@@ -75,6 +81,7 @@ static void run_pair(const char *tag, const int32_t *arr, const char *kernel)
     if (strcmp(kernel, "cmov") != 0) {
         printf("%s branchy: %.2f ns/elem\n", tag, bench_ns_per_elem(asm_max_branchy, arr, N_ELEMS));
     }
+
     if (strcmp(kernel, "branchy") != 0) {
         printf("%s cmov:    %.2f ns/elem\n", tag, bench_ns_per_elem(asm_max_cmov, arr, N_ELEMS));
     }
@@ -96,6 +103,7 @@ int main(int argc, char **argv)
         fprintf(stderr, "bench: out of memory\n");
         free(adv_arr);
         free(sorted_arr);
+
         return 1;
     }
 
@@ -108,21 +116,26 @@ int main(int argc, char **argv)
         } else {
             value = peak - 1 - (int32_t)(next_rand(&state) % 1000u);
         }
+
         adv_arr[i] = value;
         sorted_arr[i] = value;
     }
+
     qsort(sorted_arr, N_ELEMS, sizeof(*sorted_arr), compare_i32);
 
     if (asm_max_branchy(adv_arr, N_ELEMS) != asm_max_cmov(adv_arr, N_ELEMS)) {
         printf("max: mismatch\n");
         free(adv_arr);
         free(sorted_arr);
+
         return 1;
     }
+
     if (asm_max_branchy(sorted_arr, N_ELEMS) != asm_max_cmov(sorted_arr, N_ELEMS)) {
         printf("max: mismatch\n");
         free(adv_arr);
         free(sorted_arr);
+
         return 1;
     }
 
@@ -130,14 +143,17 @@ int main(int argc, char **argv)
     if (strcmp(mode, "sorted") != 0) {
         run_pair("adversarial", adv_arr, kernel);
     }
+
     if (strcmp(mode, "adversarial") != 0) {
         run_pair("sorted", sorted_arr, kernel);
     }
+
     printf("max: ok\n");
 
     free(adv_arr);
     free(sorted_arr);
     adv_arr = NULL;
     sorted_arr = NULL;
+
     return 0;
 }

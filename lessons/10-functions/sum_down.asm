@@ -27,6 +27,7 @@ tail_iteration:
 
 .done:
     mov rax, rsi
+
     ret
 
 _start:

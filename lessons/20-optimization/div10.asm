@@ -20,6 +20,7 @@ asm_div10:
     mul edx
     shr edx, 3
     mov eax, edx
+
     ret
 
 ; ------------------------------------------------------------------------------
@@ -33,6 +34,7 @@ asm_div10_hw:
     xor edx, edx
     mov ecx, 10
     div ecx
+
     ret
 
 section .note.GNU-stack noalloc noexec nowrite progbits

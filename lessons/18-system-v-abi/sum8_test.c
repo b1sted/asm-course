@@ -23,6 +23,7 @@ static bool check_case(const char *name, int64_t got, int64_t want)
     }
 
     fputs(line, stdout);
+
     return got == want;
 }
 
@@ -39,9 +40,11 @@ int main(void)
 
     if (!ok) {
         fprintf(stderr, "asm_sum8: mismatch\n");
+
         return 1;
     }
 
     printf("asm_sum8: ok\n");
+
     return 0;
 }

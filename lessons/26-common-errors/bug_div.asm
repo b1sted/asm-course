@@ -13,6 +13,7 @@ _start:
     xor edx, edx
     xor ecx, ecx
     mov rax, 7
+
     div rcx
 
     ; syscall: exit(0)

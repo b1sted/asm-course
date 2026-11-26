@@ -20,8 +20,10 @@ asm_sum8:
     add rax, rcx
     add rax, r8
     add rax, r9
+
     add rax, [rsp + 8]
     add rax, [rsp + 16]
+
     ret
 
 section .note.GNU-stack noalloc noexec nowrite progbits

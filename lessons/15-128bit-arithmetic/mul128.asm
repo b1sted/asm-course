@@ -20,6 +20,7 @@ asm_mul_u64:
     mov r8, rdx
     mul rsi
     mov [r8], rdx
+
     ret
 
 ; ------------------------------------------------------------------------------
@@ -34,8 +35,10 @@ asm_divmod_u64:
     mov r8, rdx
     mov r9, rcx
     mov rdx, rdi
+
     div r8
     mov [r9], rdx
+
     ret
 
 ; ------------------------------------------------------------------------------
@@ -48,6 +51,7 @@ asm_div_signed:
     mov rax, rdi
     cqo
     idiv rsi
+
     ret
 
 section .note.GNU-stack noalloc noexec nowrite progbits

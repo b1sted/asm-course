@@ -18,6 +18,7 @@ static void check_u64(const char *name, uint64_t got, uint64_t want)
 {
     if (got != want) {
         printf("%s: got %" PRIu64 ", want %" PRIu64 "\n", name, got, want);
+
         failures++;
     }
 }
@@ -26,6 +27,7 @@ static void check_i64(const char *name, int64_t got, int64_t want)
 {
     if (got != want) {
         printf("%s: got %" PRId64 ", want %" PRId64 "\n", name, got, want);
+
         failures++;
     }
 }
@@ -64,8 +66,11 @@ int main(void)
 
     if (failures != 0) {
         printf("div64: %d of %d checks failed\n", failures, CHECK_COUNT);
+
         return 1;
     }
+
     printf("div64: %d checks OK\n", CHECK_COUNT);
+
     return 0;
 }

@@ -16,18 +16,22 @@ section .text
 ; ------------------------------------------------------------------------------
 asm_clamp:
     mov eax, edi
+
     cmp edi, esi
     jl .below
     cmp edi, edx
     jg .above
+
     ret
 
 .below:
     mov eax, esi
+
     ret
 
 .above:
     mov eax, edx
+
     ret
 
 ; ------------------------------------------------------------------------------

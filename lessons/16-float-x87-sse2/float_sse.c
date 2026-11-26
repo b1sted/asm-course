@@ -12,6 +12,7 @@ static uint64_t double_bits(double value)
     uint64_t bits = 0;
 
     memcpy(&bits, &value, sizeof(bits));
+
     return bits;
 }
 
@@ -20,6 +21,7 @@ static uint32_t float_bits(float value)
     uint32_t bits = 0;
 
     memcpy(&bits, &value, sizeof(bits));
+
     return bits;
 }
 

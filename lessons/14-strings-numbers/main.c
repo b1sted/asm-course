@@ -28,10 +28,13 @@ static int test_strlen(void)
 
         if (got != want) {
             printf("strlen mismatch for \"%s\": got %zu, want %zu\n", samples[index], got, want);
+
             return 1;
         }
     }
+
     printf("strlen: %u samples OK, \"hello\" = %zu\n", SAMPLE_COUNT, asm_strlen("hello"));
+
     return 0;
 }
 
@@ -48,17 +51,23 @@ static int test_itoa(void)
 
         if (written < 0 || (size_t)written >= sizeof(want)) {
             printf("snprintf failed for %" PRId64 "\n", values[index]);
+
             return 1;
         }
+
         if (length != (size_t)written || strcmp(got, want) != 0) {
             printf("itoa mismatch for %" PRId64 ": got \"%s\", want \"%s\"\n", values[index], got,
                    want);
+
             return 1;
         }
     }
+
     printf("itoa: %u values OK, INT64_MIN = ", VALUE_COUNT);
+
     asm_itoa(INT64_MIN, got);
     printf("%s\n", got);
+
     return 0;
 }
 
@@ -75,11 +84,14 @@ static int test_atoi(void)
         if (got != values[index]) {
             printf("atoi mismatch for \"%s\": got %" PRId64 ", want %" PRId64 "\n", texts[index],
                    got, values[index]);
+
             return 1;
         }
     }
+
     printf("atoi: %u strings OK, \"-1234567890\" = %" PRId64 "\n", TEXT_COUNT,
            asm_atoi("-1234567890"));
+
     return 0;
 }
 
@@ -88,11 +100,14 @@ int main(void)
     if (test_strlen() != 0) {
         return 1;
     }
+
     if (test_itoa() != 0) {
         return 1;
     }
+
     if (test_atoi() != 0) {
         return 1;
     }
+
     return 0;
 }

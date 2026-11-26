@@ -16,6 +16,7 @@ _start:
 
     mov r8, 0x1111111111111111
     push r8
+
     mov r9, 0x2222222222222222
     push r9
 
@@ -27,8 +28,10 @@ at_pushed:
 at_popped:
     mov r10, 0xAAAA0000BBBB1111
     mov qword [rsp - 8], r10
+
     mov r11, 0xCCCC0000DDDD2222
     mov qword [rsp - 128], r11
+
     mov r10, 0xEEEE0000FFFF3333
     mov qword [rsp - 120], r10
 

@@ -28,13 +28,17 @@ static int write_all(int fd, const char *buf, size_t len)
             if (errno == EINTR) {
                 continue;
             }
+
             return -1;
         }
+
         if (n == 0) {
             return -1;
         }
+
         done += (size_t)n;
     }
+
     return 0;
 }
 
@@ -54,42 +58,56 @@ int main(int argc, char **argv)
     fd = open(path, O_CREAT | O_TRUNC | O_WRONLY, 0644);
     if (fd < 0) {
         perror("open O_WRONLY");
+
         return 1;
     }
+
     printf("open O_WRONLY fd = %d\n", fd);
+
     if (write_all(fd, PAYLOAD, PAYLOAD_LEN) != 0) {
         perror("write");
         close(fd);
+
         return 1;
     }
+
     printf("write = %u bytes\n", (unsigned)PAYLOAD_LEN);
+
     if (close(fd) != 0) {
         perror("close write");
+
         return 1;
     }
+
     fd = -1;
 
     fd = open(path, O_RDONLY);
     if (fd < 0) {
         perror("open O_RDONLY");
+
         return 1;
     }
+
     printf("open O_RDONLY fd = %d\n", fd);
 
     n = read(fd, buf, CHUNK);
     if (n < 0) {
         perror("read first");
         close(fd);
+
         return 1;
     }
+
     printf("read first %u = %zd bytes: %.*s\n", (unsigned)CHUNK, n, (int)n, buf);
 
     off = lseek(fd, TAIL_OFFSET, SEEK_SET);
     if (off < 0) {
         perror("lseek");
         close(fd);
+
         return 1;
     }
+
     printf("lseek SEEK_SET %d = %" PRIdMAX "\n", TAIL_OFFSET, (intmax_t)off);
 
     memset(buf, 0, sizeof buf);
@@ -97,18 +115,23 @@ int main(int argc, char **argv)
     if (n < 0) {
         perror("read tail");
         close(fd);
+
         return 1;
     }
+
     printf("read tail %u = %zd bytes: %.*s\n", (unsigned)CHUNK, n, (int)n, buf);
 
     if (close(fd) != 0) {
         perror("close read");
+
         return 1;
     }
+
     fd = -1;
 
     if (unlink(path) != 0) {
         perror("unlink");
+
         return 1;
     }
 
@@ -117,9 +140,12 @@ int main(int argc, char **argv)
     if (fd >= 0) {
         close(fd);
         fprintf(stderr, "unexpected open success\n");
+
         return 1;
     }
+
     saved = errno;
     printf("errno after missing open = %d (%s)\n", saved, strerror(saved));
+
     return 0;
 }

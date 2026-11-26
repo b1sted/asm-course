@@ -26,6 +26,7 @@ _start:
 asm_bad_ret:
     sub rsp, 8
     mov qword [rsp], 0
+
     ret
 
 section .note.GNU-stack noalloc noexec nowrite progbits

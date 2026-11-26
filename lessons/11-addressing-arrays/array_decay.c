@@ -17,6 +17,7 @@ int32_t sum_array(int32_t a[COUNT], size_t n)
     for (i = 0; i < n; i++) {
         total += a[i];
     }
+
     return total;
 }
 
@@ -28,6 +29,7 @@ int32_t sum_pointer(const int32_t *a, size_t n)
     for (i = 0; i < n; i++) {
         total += a[i];
     }
+
     return total;
 }
 
@@ -45,5 +47,6 @@ int main(void)
     printf("sizeof &buf[0] = %zu\n", sizeof &buf[0]);
     printf("sum_array = %" PRId32 "\n", sum_array(buf, COUNT));
     printf("sum_pointer = %" PRId32 "\n", sum_pointer(buf, COUNT));
+
     return 0;
 }
