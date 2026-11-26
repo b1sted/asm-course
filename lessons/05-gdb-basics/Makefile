@@ -29,10 +29,17 @@ test: $(BIN)
 			-ex 'set debuginfod enabled off' -ex 'set pagination off' \
 			-ex 'break _start' -ex 'run' \
 			-ex 'stepi' -ex 'stepi' -ex 'stepi' -ex 'stepi' \
+			-ex 'info registers rip rdx' | grep -q '0x401016'; \
+		$(GDB) -q --nx -batch $(BIN) \
+			-ex 'set debuginfod enabled off' -ex 'set pagination off' \
+			-ex 'break _start' -ex 'run' \
+			-ex 'stepi' -ex 'stepi' -ex 'stepi' -ex 'stepi' \
 			-ex 'info registers rdx' | grep -q '0x10'; \
 		$(GDB) -q --nx -batch $(BIN) \
+			-ex 'set debuginfod enabled off' \
 			-ex 'x/17xb &message' | grep -q '0x68'; \
 		$(GDB) -q --nx -batch $(BIN) \
+			-ex 'set debuginfod enabled off' \
 			-ex 'x/17xb &message' | grep -q '0x0a'; \
 		echo "05-gdb-basics: breakpoint and dump invariants OK"
 

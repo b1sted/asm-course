@@ -38,6 +38,7 @@ test: $(BIN) $(BIN_PREDICT)
 	@objdump -d -M intel $(BIN) | grep -q "mov    eax,0x2a"
 	@objdump -d -M intel $(BIN_PREDICT) | grep -q "mov    eax,0x1234"
 	@$(GDB) -q --nx -batch $(BIN_PREDICT) \
+		-ex 'set debuginfod enabled off' \
 		-ex 'set pagination off' -ex 'break _start' -ex 'run' \
 		-ex 'stepi' -ex 'stepi' -ex 'stepi' -ex 'stepi' -ex 'stepi' \
 		-ex 'p/x $$rax' | grep -q '0xa1b2f00f'
