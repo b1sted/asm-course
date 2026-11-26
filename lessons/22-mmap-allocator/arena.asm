@@ -47,6 +47,7 @@ asm_arena_init:
     mov qword [rbx + 16], 0
     xor eax, eax
     pop rbx
+
     ret
 
 .fail:
@@ -55,6 +56,7 @@ asm_arena_init:
     mov qword [rbx + 16], 0
     mov eax, -1
     pop rbx
+
     ret
 
 ; ------------------------------------------------------------------------------
@@ -66,9 +68,11 @@ asm_arena_init:
 asm_arena_alloc:
     add rsi, ARENA_ALIGN - 1
     and rsi, -ARENA_ALIGN
+
     mov rdx, [rdi + 16]
     mov r8, rdx
     add r8, rsi
+
     mov rcx, [rdi + 8]
     cmp r8, rcx
     ja .oom
@@ -76,10 +80,12 @@ asm_arena_alloc:
     mov rax, [rdi]
     add rax, rdx
     mov [rdi + 16], r8
+
     ret
 
 .oom:
     xor eax, eax
+
     ret
 
 ; ------------------------------------------------------------------------------
@@ -106,6 +112,7 @@ asm_arena_destroy:
     mov qword [rbx + 8], 0
     mov qword [rbx + 16], 0
     pop rbx
+
     ret
 
 section .note.GNU-stack noalloc noexec nowrite progbits

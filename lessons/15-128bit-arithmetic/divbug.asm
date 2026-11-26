@@ -19,6 +19,7 @@ section .text
 _start:
     cmp qword [rsp], 2
     jl .dirty
+
     mov rsi, [rsp + 16]
     cmp byte [rsi], 'm'
     je .min

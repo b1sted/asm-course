@@ -2,10 +2,10 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "Debug hello.asm",
+      "name": "Debug watch.asm",
       "type": "cppdbg",
       "request": "launch",
-      "program": "${workspaceFolder}/build/hello",
+      "program": "${workspaceFolder}/build/watch",
       "args": [],
       "stopAtEntry": false,
       "cwd": "${workspaceFolder}",

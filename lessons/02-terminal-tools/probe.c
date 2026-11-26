@@ -13,5 +13,6 @@ int main(void)
     if (marker[0] != 'a') {
         return 1;
     }
+
     return 0;
 }

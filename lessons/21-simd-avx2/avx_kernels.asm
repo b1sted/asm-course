@@ -17,11 +17,14 @@ section .text
 asm_avx_sum8:
     vmovdqu ymm2, [rdi]
     vextracti128 xmm3, ymm2, 1
+
     vpaddd xmm2, xmm2, xmm3
     vphaddd xmm2, xmm2, xmm2
     vphaddd xmm2, xmm2, xmm2
+
     vmovd eax, xmm2
     vzeroupper
+
     ret
 
 ; ------------------------------------------------------------------------------
@@ -34,6 +37,7 @@ asm_avx_find_byte:
     xor eax, eax
     vmovd xmm1, edx
     vpbroadcastb ymm1, xmm1
+
     mov rcx, rsi
     and rcx, -32
     jz .tail
@@ -42,8 +46,10 @@ asm_avx_find_byte:
     vmovdqu ymm0, [rdi + rax]
     vpcmpeqb ymm0, ymm0, ymm1
     vpmovmskb r8d, ymm0
+
     test r8d, r8d
     jnz .hit
+
     add rax, 32
     cmp rax, rcx
     jb .loop32
@@ -64,6 +70,7 @@ asm_avx_find_byte:
 
 .done:
     vzeroupper
+
     ret
 
 .hit:

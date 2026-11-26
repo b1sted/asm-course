@@ -16,6 +16,7 @@ section .text
 ; Портит: ничего (флаги не трогаются)
 asm_marker:
     lea rax, [marker]
+
     ret
 
 section .note.GNU-stack noalloc noexec nowrite progbits

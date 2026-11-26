@@ -27,18 +27,18 @@ test: build
 			echo "Makefile.broken unexpectedly built"; \
 			exit 1; \
 		fi; \
-		grep -q 'missing separator' $(OUT)/broken.err; \
-		file $(LAB)/hello_crlf | grep -q 'CRLF'; \
+		grep -Fq 'missing separator' $(OUT)/broken.err; \
+		file $(LAB)/hello_crlf | grep -Fq 'CRLF'; \
 		if $(LAB)/hello_crlf >/dev/null 2>$(OUT)/crlf.err; then \
 			echo "CRLF script unexpectedly ran"; \
 			exit 1; \
 		fi; \
-		grep -q 'bad interpreter' $(OUT)/crlf.err; \
-		nm $(OUT)/symbols | grep -q 'tooling_marker'; \
+		grep -Fq 'bad interpreter' $(OUT)/crlf.err; \
+		nm $(OUT)/symbols | grep -Fq 'tooling_marker'; \
 		nm $(OUT)/symbols_stripped >$(OUT)/nm.out 2>&1 || true; \
-		grep -q 'no symbols' $(OUT)/nm.out; \
-		readelf -SW $(OUT)/symbols | grep -q '.symtab'; \
-		if readelf -SW $(OUT)/symbols_stripped | grep -q '.symtab'; then \
+		grep -Fq 'no symbols' $(OUT)/nm.out; \
+		readelf -SW $(OUT)/symbols | grep -Fq '.symtab'; \
+		if readelf -SW $(OUT)/symbols_stripped | grep -Fq '.symtab'; then \
 			echo "stripped binary still has .symtab"; \
 			exit 1; \
 		fi; \

@@ -31,12 +31,15 @@ test: build
 		./$(OUT)/hello | grep -qx 'hello, gdb'; \
 		./$(OUT)/watch; \
 		with=$$(gdb -q --nx -batch -ex run -ex bt --args ./$(OUT)/cfi_demo with 2>&1); \
-		echo "$$with" | grep -q 'asm_fault'; \
-		echo "$$with" | grep -q 'asm_with_cfi'; \
-		echo "$$with" | grep -q 'in main'; \
+		echo "$$with" | grep -Fq 'asm_fault'; \
+		echo "$$with" | grep -Fq 'asm_with_cfi'; \
+		echo "$$with" | grep -Fq 'in main'; \
 		without=$$(gdb -q --nx -batch -ex run -ex bt --args ./$(OUT)/cfi_demo without 2>&1); \
-		echo "$$without" | grep -q 'asm_without_cfi'; \
-		echo "$$without" | grep -q '??'; \
+		echo "$$without" | grep -Fq 'asm_without_cfi'; \
+		echo "$$without" | grep -Fq '#2  0x0000000000000000 in ?? ()'; \
+		readelf -wf $(OUT)/cfi_demo | grep -Fq 'DW_CFA_offset: r3 (rbx) at cfa-16'; \
+		readelf -wf $(OUT)/cfi_demo | grep -Fq 'DW_CFA_def_cfa_register: r3 (rbx)'; \
+		readelf -SW $(OUT)/cfi_demo | grep -Eq '\.eh_frame[[:space:]]+PROGBITS'; \
 		echo "27-advanced-debugging: GDB frames and CFI checks OK"
 
 perf: $(OUT)/watch

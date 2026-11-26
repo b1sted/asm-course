@@ -28,27 +28,37 @@ static bool run_case(const bug_case_t *bug)
     pid = fork();
     if (pid < 0) {
         perror("fork");
+
         return false;
     }
+
     if (pid == 0) {
         execl(bug->path, bug->path, (char *)NULL);
         _exit(127);
     }
+
     if (waitpid(pid, &status, 0) < 0) {
         perror("waitpid");
+
         return false;
     }
+
     if (WIFSIGNALED(status)) {
         sig = WTERMSIG(status);
         printf("%s: signal %d\n", bug->path, sig);
+
         return bug->signal == sig;
     }
+
     if (WIFEXITED(status)) {
         code = WEXITSTATUS(status);
         printf("%s: exit %d\n", bug->path, code);
+
         return bug->signal == 0 && bug->code == code;
     }
+
     printf("%s: unknown status\n", bug->path);
+
     return false;
 }
 
@@ -65,15 +75,21 @@ int main(void)
 
     if (setrlimit(RLIMIT_CORE, &no_core) != 0) {
         perror("setrlimit");
+
         return 1;
     }
+
     for (i = 0; i < count; i++) {
         ok = run_case(&bugs[i]) && ok;
     }
+
     if (!ok) {
         printf("triage: fail\n");
+
         return 1;
     }
+
     printf("triage: ok\n");
+
     return 0;
 }

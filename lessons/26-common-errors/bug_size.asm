@@ -15,6 +15,7 @@ section .text
 
 _start:
     mov [value], 1      ; lint:allow-ambiguous-size — намеренный баг урока
+
     mov rax, [value]
     shr rax, 8
     and eax, 0xFF

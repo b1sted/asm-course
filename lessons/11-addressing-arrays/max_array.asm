@@ -23,6 +23,7 @@ section .text
 ; ------------------------------------------------------------------------------
 asm_max_array:
     mov eax, dword [rdi]
+
     xor ecx, ecx
     inc rcx
 
@@ -32,6 +33,7 @@ asm_max_array:
 .scan_probe:
     cmp edx, SENTINEL
     je .done
+
     mov r8d, dword [rdi + rcx * 8 + 4]
     cmp edx, eax
     jle .next

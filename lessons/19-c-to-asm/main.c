@@ -19,6 +19,7 @@ static bool check_clamp(const char *line, int32_t v, int32_t lo, int32_t hi, int
     int32_t got = asm_clamp(v, lo, hi);
 
     printf("clamp(%s) = %" PRId32 "\n", line, got);
+
     return got == want;
 }
 
@@ -30,6 +31,7 @@ static bool check_sum(const int32_t *arr, size_t len, int64_t want)
 
     printf("sum asm: %" PRId64 "\n", from_asm);
     printf("sum c:   %" PRId64 "\n", from_c);
+
     return ok;
 }
 
@@ -43,9 +45,11 @@ static bool check_copy(void)
     for (i = 0; i < sizeof src; i++) {
         src[i] = (uint8_t)i;
     }
+
     calc_copy(dst, src, sizeof src);
     ok = memcmp(dst, src, sizeof src) == 0;
     printf("copy: %s\n", ok ? "ok" : "bad");
+
     return ok;
 }
 
@@ -64,9 +68,11 @@ int main(void)
 
     if (!ok) {
         fprintf(stderr, "mixed: mismatch\n");
+
         return 1;
     }
 
     printf("mixed: ok\n");
+
     return 0;
 }

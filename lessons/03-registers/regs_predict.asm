@@ -11,10 +11,13 @@ section .text
 
 _start:
     mov rax, -1
+
     mov eax, 0xA1B2C3D4
+
     mov ax, 0x5A5A
     mov al, 0x0F
     mov ah, 0xF0
+
     mov rax, 0x1234
 
     ; syscall: exit(0)

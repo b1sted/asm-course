@@ -18,6 +18,7 @@ asm_itoa:
     mov r10, rsi
     xor ecx, ecx
     xor r9d, r9d
+
     test rax, rax
     jns .digits
 
@@ -32,9 +33,11 @@ asm_itoa:
 .digit_loop:
     xor edx, edx
     div r11
+
     add dl, '0'
     mov byte [r10 + rcx], dl
     inc rcx
+
     test rax, rax
     jnz .digit_loop
 
@@ -50,10 +53,12 @@ asm_itoa:
 .reverse:
     cmp rax, rdx
     jae .done
+
     mov r8b, byte [r10 + rax]
     mov r11b, byte [r10 + rdx]
     mov byte [r10 + rax], r11b
     mov byte [r10 + rdx], r8b
+
     inc rax
     dec rdx
     jmp .reverse
@@ -61,6 +66,7 @@ asm_itoa:
 .done:
     mov byte [r10 + rcx], 0
     mov rax, rcx
+
     ret
 
 section .note.GNU-stack noalloc noexec nowrite progbits

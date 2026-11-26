@@ -37,6 +37,7 @@ test: $(BIN)
 	@nm -n $(OBJ_ASM) | grep -q ' T asm_marker'
 	@nm -n $(OBJ_ASM) | grep -q ' r marker'
 	@readelf -rW $(OBJ_ASM) | grep -q 'R_X86_64_PC32'
+	@readelf -rW $(OBJ_ASM) | grep -q '\.rodata - 4'
 	@objdump -d -M intel --no-show-raw-insn $(BIN) | grep -q 'lea    rax,\[rip'
 	@xxd -g 1 -l 4 $(BIN) | grep -q '7f 45 4c 46'
 	@bash -O expand_aliases -c 'source aliases.sh; eval "elf -S $(OBJ_C)"' \

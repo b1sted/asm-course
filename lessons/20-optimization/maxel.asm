@@ -50,6 +50,7 @@ asm_max_cmov:
     mov edx, dword [rdi + rcx * 4]
     cmp edx, eax
     cmovg eax, edx
+
     inc rcx
     cmp rcx, rsi
     jb .loop

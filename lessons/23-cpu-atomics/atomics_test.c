@@ -51,14 +51,18 @@ static bool run_all(void *(*fn)(void *), worker_arg_t *args, size_t count)
             printf("pthread_create failed\n");
             break;
         }
+
         started++;
     }
+
     for (i = 0; i < started; i++) {
         if (pthread_join(tids[i], NULL) != 0) {
             printf("pthread_join failed\n");
+
             return false;
         }
     }
+
     return started == count;
 }
 
@@ -70,6 +74,7 @@ static void *plain_worker(void *arg)
     for (i = 0; i < w->rounds; i++) {
         race_inc(w->counter);
     }
+
     return NULL;
 }
 
@@ -83,6 +88,7 @@ static void *spin_worker(void *arg)
         *w->counter = *w->counter + 1;
         asm_spin_unlock(w->lock);
     }
+
     return NULL;
 }
 
@@ -96,6 +102,7 @@ static void *futex_worker(void *arg)
         *w->counter = *w->counter + 1;
         asm_futex_unlock(w->lock);
     }
+
     return NULL;
 }
 
@@ -107,7 +114,9 @@ static void *tls_worker(void *arg)
     for (i = 0; i < w->rounds; i++) {
         asm_tls_bump();
     }
+
     w->seen = asm_tls_get();
+
     return NULL;
 }
 
@@ -119,6 +128,7 @@ static void *field_worker(void *arg)
     for (i = 0; i < w->rounds; i++) {
         *w->field = *w->field + 1;
     }
+
     return NULL;
 }
 
@@ -129,6 +139,7 @@ static uint64_t now_ns(void)
     if (clock_gettime(CLOCK_MONOTONIC, &ts) != 0) {
         return 0;
     }
+
     return (uint64_t)ts.tv_sec * UINT64_C(1000000000) + (uint64_t)ts.tv_nsec;
 }
 
@@ -142,11 +153,14 @@ static bool run_false_sharing(volatile uint64_t *left, volatile uint64_t *right,
         args[i].rounds = FS_ROUNDS;
         args[i].field = (i == 0u) ? left : right;
     }
+
     start = now_ns();
     if (!run_all(field_worker, args, 2)) {
         return false;
     }
+
     *elapsed = now_ns() - start;
+
     return true;
 }
 
@@ -182,12 +196,15 @@ int main(void)
         args[i].counter = &plain_counter;
         args[i].rounds = PLAIN_ROUNDS;
     }
+
     if (!run_all(plain_worker, args, THREADS)) {
         return 1;
     }
+
     printf("race: plain %" PRIu64 " -> %" PRIu64 "\n", total, plain_counter);
     if (plain_counter > total) {
         printf("race: counter above the limit\n");
+
         return 1;
     }
 
@@ -196,23 +213,29 @@ int main(void)
         args[i].lock = &spin_lock;
         args[i].rounds = LOCK_ROUNDS;
     }
+
     if (!run_all(spin_worker, args, THREADS)) {
         return 1;
     }
+
     printf("race: locked %" PRIu64 "\n", locked_counter);
     if (locked_counter != locked_total) {
         printf("race: spin lock lost an update\n");
+
         return 1;
     }
 
     asm_spin_lock(&spin_lock);
     busy = asm_spin_trylock(&spin_lock);
     asm_spin_unlock(&spin_lock);
+
     free_after = asm_spin_trylock(&spin_lock);
     asm_spin_unlock(&spin_lock);
+
     printf("trylock: busy=%d free=%d\n", busy, free_after);
     if (busy != 0 || free_after != 1) {
         printf("trylock: wrong result\n");
+
         return 1;
     }
 
@@ -221,43 +244,54 @@ int main(void)
         args[i].lock = &futex_lock;
         args[i].rounds = FUTEX_ROUNDS;
     }
+
     if (!run_all(futex_worker, args, THREADS)) {
         return 1;
     }
+
     printf("futex: %" PRIu64 "\n", futex_counter);
     if (futex_counter != futex_total) {
         printf("futex: lock lost an update\n");
+
         return 1;
     }
 
     for (i = 0; i < THREADS; i++) {
         args[i].rounds = TLS_ROUNDS;
     }
+
     if (!run_all(tls_worker, args, THREADS)) {
         return 1;
     }
+
     for (i = 0; i < THREADS; i++) {
         if (args[i].seen != TLS_ROUNDS) {
             tls_ok = false;
         }
     }
+
     if (asm_tls_get() != 0) {
         tls_ok = false;
     }
+
     printf("tls: per-thread %" PRIu64 ", main %" PRIu64 "\n", (uint64_t)TLS_ROUNDS, asm_tls_get());
     if (!tls_ok) {
         printf("tls: counters are not per-thread\n");
+
         return 1;
     }
 
     if (!run_false_sharing(&packed.left, &packed.right, &packed_ns)) {
         return 1;
     }
+
     if (!run_false_sharing(&padded.left, &padded.right, &padded_ns)) {
         return 1;
     }
+
     printf("false sharing: packed=%" PRIu64 " ns padded=%" PRIu64 " ns\n", packed_ns, padded_ns);
 
     printf("atomics: ok\n");
+
     return 0;
 }

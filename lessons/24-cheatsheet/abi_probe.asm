@@ -24,6 +24,7 @@ asm_sum6:
     add rax, rcx
     add rax, r8
     add rax, r9
+
     ret
 
 ; ------------------------------------------------------------------------------
@@ -34,6 +35,7 @@ asm_sum6:
 ; ------------------------------------------------------------------------------
 asm_pick_sib:
     mov eax, dword [rdi + rsi * 4]
+
     ret
 
 ; ------------------------------------------------------------------------------
@@ -48,6 +50,7 @@ asm_flags_probe:
     pushfq
     pop rax
     and eax, FLAGS_MASK
+
     ret
 
 ; ------------------------------------------------------------------------------
@@ -59,12 +62,16 @@ asm_flags_probe:
 asm_callee_saved:
     push rbx
     push r12
+
     mov rbx, 0x1111
     mov r12, 0x2222
+
     lea rax, [rdi + rbx]
     add rax, r12
+
     pop r12
     pop rbx
+
     ret
 
 section .note.GNU-stack noalloc noexec nowrite progbits

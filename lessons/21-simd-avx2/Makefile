@@ -37,6 +37,8 @@ test: build
 		grep -q '^find(len=0): -1$$' $(OUT)/avx.out; \
 		grep -q '^avx: ok$$' $(OUT)/avx.out; \
 		grep -q 'vzeroupper' $(OUT)/avx_kernels.dis; \
+		grep -q 'c5.*vmovdqu' $(OUT)/avx_kernels.dis; \
+		grep -q 'c4.*vextracti128' $(OUT)/avx_kernels.dis; \
 		echo "21-simd-avx2: AVX2 sum/find kernels OK"
 
 leaks:

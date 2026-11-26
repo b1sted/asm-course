@@ -12,5 +12,6 @@ static int32_t tooling_marker(int32_t value)
 int main(void)
 {
     printf("%" PRId32 "\n", tooling_marker(14));
+
     return 0;
 }

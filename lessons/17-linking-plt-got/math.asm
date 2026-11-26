@@ -15,6 +15,7 @@ section .text
 ; ------------------------------------------------------------------------------
 asm_scale:
     lea eax, [rdi + rdi * 2 + 1]
+
     ret
 
 section .note.GNU-stack noalloc noexec nowrite progbits

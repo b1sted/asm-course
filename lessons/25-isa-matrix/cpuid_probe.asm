@@ -17,14 +17,18 @@ section .text
 asm_cpuid_leaf:
     push rbx
     mov r8, rdx
+
     mov eax, edi
     mov ecx, esi
     cpuid
+
     mov dword [r8], eax
     mov dword [r8 + 4], ebx
     mov dword [r8 + 8], ecx
     mov dword [r8 + 12], edx
+
     pop rbx
+
     ret
 
 ; ------------------------------------------------------------------------------
@@ -38,6 +42,7 @@ asm_xgetbv0:
     xgetbv
     shl rdx, 32
     or rax, rdx
+
     ret
 
 section .note.GNU-stack noalloc noexec nowrite progbits

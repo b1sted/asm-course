@@ -13,14 +13,17 @@ static void descend(uint32_t depth)
 
     page[0] = (uint8_t)depth;
     page[65535] = (uint8_t)(depth + 1);
+
     if (depth % 16u == 0u) {
         fprintf(stderr, "depth = %u, frame = %p\n", (unsigned)depth, (void *)&page[0]);
     }
+
     descend(depth + 1);
 }
 
 int main(void)
 {
     descend(0);
+
     return 0;
 }

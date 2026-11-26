@@ -22,6 +22,7 @@ section .text
 asm_tls_bump:
     mov rax, [rel tls_counter wrt ..gottpoff]
     inc qword [fs:rax]
+
     ret
 
 ; ------------------------------------------------------------------------------
@@ -33,6 +34,7 @@ asm_tls_bump:
 asm_tls_get:
     mov rax, [rel tls_counter wrt ..gottpoff]
     mov rax, [fs:rax]
+
     ret
 
 section .note.GNU-stack noalloc noexec nowrite progbits
