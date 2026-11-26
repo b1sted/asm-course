@@ -12,6 +12,8 @@ section .text
     global _start
 
 _start:
+    ; clc сбрасывает CF в 0 до опыта: иначе флаг мог остаться
+    ; от предыдущей операции и исказить снимок.
     clc
     mov eax, 0xFFFFFFFF
     inc eax
