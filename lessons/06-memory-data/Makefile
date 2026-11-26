@@ -40,6 +40,14 @@ test: build
 			-ex 'set debuginfod enabled off' -ex 'set pagination off' \
 			-ex 'break _start' -ex 'run' \
 			-ex 'x/4xb &scratch' | grep -q '0x00.*0x00.*0x00.*0x00'; \
+		$(GDB) -q --nx -batch $(OUT)/mem_layout \
+			-ex 'set debuginfod enabled off' -ex 'set pagination off' \
+			-ex 'break after_mem_rw' -ex 'run' \
+			-ex 'x/4xb &scratch' | grep -q '0x45.*0x33.*0x22.*0x11'; \
+		$(GDB) -q --nx -batch $(OUT)/mem_layout \
+			-ex 'set debuginfod enabled off' -ex 'set pagination off' \
+			-ex 'break after_mem_rw' -ex 'run' \
+			-ex 'print/x $$eax' | grep -q '0x11223345'; \
 		$(NASM) -f elf64 -g -F dwarf -o $(OUT)/bad_db.o bad_db.asm \
 			2>$(OUT)/bad-db.err; \
 		grep -q 'byte exceeds bounds' $(OUT)/bad-db.err; \

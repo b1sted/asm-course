@@ -30,6 +30,12 @@ _start:
     mov edx, banner_len
     syscall
 
+    ; read value32 from .data, add 1 and store the result into .bss
+    mov eax, dword [value32]
+    add eax, 1
+    mov dword [scratch], eax
+
+after_mem_rw:
     ; syscall: exit(0)
     mov eax, SYS_EXIT
     xor edi, edi
