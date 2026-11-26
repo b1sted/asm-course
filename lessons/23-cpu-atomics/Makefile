@@ -34,6 +34,8 @@ test: build
 		grep -q '^futex: 4000$$' $(OUT)/atomics.out; \
 		grep -q '^tls: per-thread 1000, main 0$$' $(OUT)/atomics.out; \
 		grep -q 'lock cmpxchg' $(OUT)/atomics.dis; \
+		readelf -sW $(OUT)/tls_demo.o | grep -q 'TLS.*tls_counter'; \
+		readelf -rW $(OUT)/tls_demo.o | grep -q 'R_X86_64_GOTTPOFF.*tls_counter'; \
 		echo "23-cpu-atomics: spin/futex/TLS OK"
 
 leaks:
