@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 
-/* abi_probe_test.c — проверяет шпаргалку по аргументам, SIB, флагам и callee-saved. */
+/* abi_probe_test.c — проверка шпаргалки по аргументам, SIB, флагам и callee-saved. */
 
 #include <inttypes.h>
 #include <stdbool.h>

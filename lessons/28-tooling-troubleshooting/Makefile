@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-# Lesson 28: environment diagnostics — Makefile tabs, CRLF, strip and git attributes.
+# Урок 28: диагностика окружения — табуляции в Makefile, CRLF, strip и атрибуты git.
 
 CC := gcc
 CFLAGS := -std=c99 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -pedantic

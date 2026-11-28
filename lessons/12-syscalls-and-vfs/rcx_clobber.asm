@@ -19,10 +19,10 @@ section .text
     global _start
 
 ; ------------------------------------------------------------------------------
-; _start: кладёт метки в rcx и r11, делает write, затем open без файла.
-; Вход:  —
-; Выход: код возврата 12: 2 затёртых регистра + 10 за сырой -ENOENT
-; Портит: rax, rcx, rdx, rsi, rdi, r8, r11
+; _start — кладёт метки в rcx и r11, делает write, затем open отсутствующего файла.
+; Вход:  нет
+; Выход: не возвращается; код возврата 12: 2 затёртых регистра + 10 за -ENOENT
+; Портит: rax, rcx, rdx, rsi, rdi, r8, r11, флаги
 ; ------------------------------------------------------------------------------
 _start:
     mov rcx, 0x1111111111111111
@@ -62,7 +62,7 @@ raw_errno:
     add r8d, 10
 
 .errno_done:
-    ; syscall: exit(12 if both clobbered and raw -ENOENT)
+    ; syscall: exit(r8d) — 12 при затёртых rcx/r11 и сыром -ENOENT
     mov edi, r8d
     mov eax, SYS_EXIT
     syscall

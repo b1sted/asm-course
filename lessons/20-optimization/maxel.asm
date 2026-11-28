@@ -12,7 +12,7 @@ section .text
 ; int32_t asm_max_branchy(const int32_t *arr, size_t len)
 ; Вход:  rdi = arr, rsi = len (len >= 1)
 ; Выход: eax = максимальный элемент
-; Портит: rcx, rdx (caller-saved)
+; Портит: rax, rcx, rdx, флаги (caller-saved)
 ; ------------------------------------------------------------------------------
 asm_max_branchy:
     mov eax, dword [rdi]
@@ -38,7 +38,7 @@ asm_max_branchy:
 ; int32_t asm_max_cmov(const int32_t *arr, size_t len)
 ; Вход:  rdi = arr, rsi = len (len >= 1)
 ; Выход: eax = максимальный элемент
-; Портит: rcx, rdx (caller-saved)
+; Портит: rax, rcx, rdx, флаги (caller-saved)
 ; ------------------------------------------------------------------------------
 asm_max_cmov:
     mov eax, dword [rdi]

@@ -18,7 +18,7 @@ section .text
 ; void asm_log_value(int32_t value)
 ; Вход:  edi = value (значение не используется, важен только факт вызова)
 ; Выход: нет; пишет строку в stderr
-; Портит: rax, rcx, rdx, rsi, rdi, r11 (syscall)
+; Портит: rax, rcx, rdx, rsi, rdi, r11 (syscall; флаги не трогаются)
 ; ------------------------------------------------------------------------------
 asm_log_value:
     ; syscall: write(STDERR, logger_msg, logger_len)

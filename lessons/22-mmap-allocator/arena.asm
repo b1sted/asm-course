@@ -21,9 +21,9 @@ section .text
 ; ------------------------------------------------------------------------------
 ; int asm_arena_init(arena_t *arena, size_t pages)
 ; Вход:  rdi = arena, rsi = число страниц
-; Выход: eax = 0 при успехе, -1 при ошибке mmap
-; Портит: rcx, rdx, rsi, r8, r9, r10, r11
-; Сохраняет: rbx (callee-saved, используется как якорь arena)
+; Выход: eax = 0 при успехе, -1 при ошибке; поля arena заполнены или обнулены
+; Портит: rax, rcx, rdx, rsi, rdi, r8, r9, r10, r11, флаги
+; Сохраняет: rbx (callee-saved; якорь arena, push/pop)
 ; ------------------------------------------------------------------------------
 asm_arena_init:
     push rbx
@@ -63,7 +63,7 @@ asm_arena_init:
 ; void *asm_arena_alloc(arena_t *arena, size_t bytes)
 ; Вход:  rdi = arena, rsi = запрошенный размер
 ; Выход: rax = выровненный блок или NULL при исчерпании
-; Портит: rsi, rcx, rdx, r8
+; Портит: rax, rcx, rdx, rsi, r8, флаги
 ; ------------------------------------------------------------------------------
 asm_arena_alloc:
     add rsi, ARENA_ALIGN - 1
@@ -91,9 +91,9 @@ asm_arena_alloc:
 ; ------------------------------------------------------------------------------
 ; void asm_arena_destroy(arena_t *arena)
 ; Вход:  rdi = arena
-; Выход: нет, поля структуры обнуляются
-; Портит: rcx, rdx, rsi, r8, r9, r10, r11
-; Сохраняет: rbx
+; Выход: нет значения; поля arena обнуляются
+; Портит: rax, rcx, rsi, rdi, r11, флаги
+; Сохраняет: rbx (callee-saved; push/pop)
 ; ------------------------------------------------------------------------------
 asm_arena_destroy:
     push rbx

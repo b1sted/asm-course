@@ -16,8 +16,8 @@ section .text
 ; int64_t asm_sum_range(int64_t n)
 ; Вход:  rdi = n
 ; Выход: rax = 1 + 2 + ... + n, при n <= 0 — 0
-; Портит: rdi, rax (caller-saved)
-; Сохраняет: rbp (callee-saved) через пролог push rbp / leave
+; Портит: rdi, rax, флаги (caller-saved)
+; Сохраняет: rbp (callee-saved; push rbp в прологе, leave в эпилоге)
 ; ------------------------------------------------------------------------------
 asm_sum_range:
     push rbp

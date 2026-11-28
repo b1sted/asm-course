@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-# Lesson 10: call/ret, rbp frame, return address, callee-saved and tail calls.
+# Урок 10: call/ret, кадр rbp, адрес возврата, callee-saved и хвостовые вызовы.
 
 NASM := nasm
 LD := ld

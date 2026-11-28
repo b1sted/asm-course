@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-# Lesson 21: AVX2 kernels, VEX encoding and the vzeroupper rule.
+# Урок 21: ядра AVX2, кодировка VEX и правило vzeroupper.
 
 NASM := nasm
 CC := gcc

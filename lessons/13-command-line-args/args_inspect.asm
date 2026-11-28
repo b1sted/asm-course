@@ -17,10 +17,10 @@ section .text
     global _start
 
 ; ------------------------------------------------------------------------------
-; _start: печатает argv[1] или "(no args)" и выходит с кодом argc.
+; _start — печатает argv[1] или "(no args)" и выходит с кодом argc.
 ; Вход:  rsp -> argc, argv, NULL, envp, NULL
-; Выход: код возврата argc
-; Портит: rax, rcx, rdx, rsi, rdi, r8, r9, r10, r11
+; Выход: не возвращается; код возврата argc
+; Портит: rax, rcx, rdx, rsi, rdi, r8, r9, r10, r11, флаги
 ; ------------------------------------------------------------------------------
 _start:
     mov r8, [rsp]
@@ -44,7 +44,7 @@ envp_ready:
     mov edx, msg_none_len
 
 .print:
-    ; syscall: write(STDOUT, argv[1] or "(no args)", length)
+    ; syscall: write(STDOUT, rsi, rdx) — argv[1] или "(no args)"
     mov eax, SYS_WRITE
     mov edi, STDOUT
     syscall

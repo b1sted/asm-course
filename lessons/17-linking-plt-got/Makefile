@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-# Lesson 17: modules, weak symbols, PLT and GOT relocations.
+# Урок 17: модули, слабые символы, перемещения PLT и GOT.
 
 NASM := nasm
 CC := gcc

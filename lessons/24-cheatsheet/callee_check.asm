@@ -16,8 +16,9 @@ section .text
 ; uint64_t asm_callee_check(uint64_t x)
 ; Вход:  rdi = x
 ; Выход: rax = 1, если asm_callee_saved вернула x + 0x3333 и сохранила rbx/r12,
-;        иначе rax = 0
-; Портит: rax, rcx, rbx и r12 (восстанавливаются)
+;        иначе 0
+; Портит: rax, rcx, флаги (caller-saved)
+; Сохраняет: rbx, r12, r13 (callee-saved; push/pop в прологе и эпилоге)
 ; ------------------------------------------------------------------------------
 asm_callee_check:
     push rbx

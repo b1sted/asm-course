@@ -12,7 +12,7 @@ section .text
 ;                  int64_t e, int64_t f, int64_t g, int64_t h)
 ; Вход:  rdi, rsi, rdx, rcx, r8, r9, затем [rsp + 8] = g и [rsp + 16] = h
 ; Выход: rax = a + b + c + d + e + f + g + h
-; Портит: только rax
+; Портит: rax, флаги (caller-saved)
 ; ------------------------------------------------------------------------------
 asm_sum8:
     lea rax, [rdi + rsi]

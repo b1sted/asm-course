@@ -30,7 +30,7 @@ _start:
     mov edx, banner_len
     syscall
 
-    ; read value32 from .data, add 1 and store the result into .bss
+    ; читает value32 из .data, прибавляет 1 и сохраняет результат в .bss
     mov eax, dword [value32]
     add eax, 1
     mov dword [scratch], eax

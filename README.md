@@ -131,7 +131,7 @@
 .
 ├── lessons/
 │   ├── 00-intro/ … 28-tooling-troubleshooting/
-│   │   ├── Makefile            # build, test, leaks, clean
+│   │   ├── Makefile            # цели build, test, leaks, clean
 │   │   └── *.asm, *.c, *.h     # стенды урока и проверки
 │   └── README.md               # контракт каталога урока
 ├── tests/

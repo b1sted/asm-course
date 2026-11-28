@@ -13,7 +13,7 @@ section .text
 ; uint64_t asm_mul_u64(uint64_t a, uint64_t b, uint64_t *hi)
 ; Вход:  rdi = a, rsi = b, rdx = hi
 ; Выход: rax = младшие 64 бита, *hi = старшие 64 бита
-; Портит: rdx (caller-saved), r8
+; Портит: rax, rdx, r8, флаги (caller-saved)
 ; ------------------------------------------------------------------------------
 asm_mul_u64:
     mov rax, rdi
@@ -27,7 +27,7 @@ asm_mul_u64:
 ; uint64_t asm_divmod_u64(uint64_t hi, uint64_t lo, uint64_t d, uint64_t *rem)
 ; Вход:  rdi = hi, rsi = lo, rdx = d, rcx = rem
 ; Выход: rax = частное, *rem = остаток
-; Портит: rdx (caller-saved), r8, r9
+; Портит: rax, rdx, r8, r9, флаги (caller-saved)
 ; Ловушка: hi >= d даёт #DE (частное не помещается в 64 бита)
 ; ------------------------------------------------------------------------------
 asm_divmod_u64:
@@ -45,6 +45,7 @@ asm_divmod_u64:
 ; int64_t asm_div_signed(int64_t a, int64_t b)
 ; Вход:  rdi = a, rsi = b
 ; Выход: rax = частное с округлением к нулю
+; Портит: rax, rdx, флаги (caller-saved)
 ; Ловушка: b = 0 и INT64_MIN / -1 дают #DE
 ; ------------------------------------------------------------------------------
 asm_div_signed:

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-# Full local validation, matching the CI pipeline.
+# Полная локальная проверка, повторяющая конвейер CI.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."

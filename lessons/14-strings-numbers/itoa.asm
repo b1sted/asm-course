@@ -11,7 +11,7 @@ section .text
 ; size_t asm_itoa(int64_t value, char *buf)
 ; Вход:  rdi = value, rsi = buf
 ; Выход: rax = длина строки без завершающего нуля, buf[rax] = 0
-; Портит: rcx, rdx, r8, r9, r10, r11 (caller-saved)
+; Портит: rax, rcx, rdx, r8, r9, r10, r11, флаги (caller-saved)
 ; ------------------------------------------------------------------------------
 asm_itoa:
     mov rax, rdi

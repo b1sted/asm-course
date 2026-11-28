@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-# Lesson 14: strings and numbers — strlen, itoa and the signed-char trap.
+# Урок 14: строки и числа — strlen, itoa и ловушка знакового char.
 
 NASM := nasm
 CC := gcc

@@ -17,7 +17,7 @@
       "preLaunchTask": "build-lesson",
       "setupCommands": [
         {
-          "description": "Intel syntax in the disassembly view",
+          "description": "Синтаксис Intel в окне дизассемблера",
           "text": "set disassembly-flavor intel",
           "ignoreFailures": true
         }
@@ -39,7 +39,7 @@
       "preLaunchTask": "build-lesson",
       "setupCommands": [
         {
-          "description": "Intel syntax in the disassembly view",
+          "description": "Синтаксис Intel в окне дизассемблера",
           "text": "set disassembly-flavor intel",
           "ignoreFailures": true
         }

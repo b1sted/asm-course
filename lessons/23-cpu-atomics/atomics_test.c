@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 
-/* atomics_test.c — гонка без лока, спинлок, futex, TLS и false sharing. */
+/* atomics_test.c — гонка без лока, спинлок, futex, TLS и ложное разделение. */
 
 #include <inttypes.h>
 #include <pthread.h>

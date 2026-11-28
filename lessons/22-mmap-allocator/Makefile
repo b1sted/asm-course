@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-# Lesson 22: mmap-backed arena, lazy pages and the page-fault cost.
+# Урок 22: арена на основе mmap, ленивые страницы и стоимость страничного сбоя.
 
 NASM := nasm
 CC := gcc

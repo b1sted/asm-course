@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 
-/* probe.c — C99-обвязка: проверяет первый байт строки из asm_marker(). */
+/* probe.c — C99-проверка первого байта строки из asm_marker(). */
 
 #include <stdint.h>
 
