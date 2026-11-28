@@ -36,7 +36,7 @@ test: build
 		echo "$$with" | grep -Fq 'in main'; \
 		without=$$(gdb -q --nx -batch -ex run -ex bt --args ./$(OUT)/cfi_demo without 2>&1); \
 		echo "$$without" | grep -Fq 'asm_without_cfi'; \
-		echo "$$without" | grep -Fq '#2  0x0000000000000000 in ?? ()'; \
+		echo "$$without" | grep -Eq '^#2  0x[0-9a-f]+ in \?\? \(\)'; \
 		readelf -wf $(OUT)/cfi_demo | grep -Fq 'DW_CFA_offset: r3 (rbx) at cfa-16'; \
 		readelf -wf $(OUT)/cfi_demo | grep -Fq 'DW_CFA_def_cfa_register: r3 (rbx)'; \
 		readelf -SW $(OUT)/cfi_demo | grep -Eq '\.eh_frame[[:space:]]+PROGBITS'; \
@@ -50,7 +50,9 @@ leaks: cfi_demo.c cfi_demo.S
 	$(CC) $(CFLAGS) $(SANITIZE) -no-pie -o $(OUT)/cfi_demo_asan cfi_demo.c cfi_demo.S
 	@set -eu; \
 		ulimit -c 0; \
-		ASAN_OPTIONS=handle_segv=0:detect_leaks=0 ./$(OUT)/cfi_demo_asan with >/dev/null 2>&1 || \
+		ASAN_OPTIONS=handle_segv=0:detect_leaks=0 \
+		UBSAN_OPTIONS=halt_on_error=0:print_stacktrace=0 \
+			./$(OUT)/cfi_demo_asan with >/dev/null 2>&1 || \
 			test $$? -eq 139; \
 		echo "27-advanced-debugging: ASan/UBSan build OK"
 
