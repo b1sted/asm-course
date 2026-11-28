@@ -16,7 +16,7 @@ section .text
 ; int64_t asm_sum6(int64_t a, int64_t b, int64_t c, int64_t d, int64_t e, int64_t f)
 ; Вход:  rdi, rsi, rdx, rcx, r8, r9
 ; Выход: rax = a + b + c + d + e + f
-; Портит: rax
+; Портит: rax, флаги (caller-saved)
 ; ------------------------------------------------------------------------------
 asm_sum6:
     lea rax, [rdi + rsi]
@@ -31,7 +31,7 @@ asm_sum6:
 ; int32_t asm_pick_sib(const int32_t *arr, size_t index)
 ; Вход:  rdi = arr, rsi = index
 ; Выход: eax = arr[index]
-; Портит: rax
+; Портит: rax (флаги не трогаются)
 ; ------------------------------------------------------------------------------
 asm_pick_sib:
     mov eax, dword [rdi + rsi * 4]
@@ -56,8 +56,9 @@ asm_flags_probe:
 ; ------------------------------------------------------------------------------
 ; uint64_t asm_callee_saved(uint64_t x)
 ; Вход:  rdi = x
-; Выход: rax = x + 0x1111 + 0x2222, rbx и r12 восстановлены
-; Портит: rax, rbx, r12 (восстанавливаются)
+; Выход: rax = x + 0x1111 + 0x2222
+; Портит: rax, флаги (caller-saved)
+; Сохраняет: rbx, r12 (callee-saved; push/pop в прологе и эпилоге)
 ; ------------------------------------------------------------------------------
 asm_callee_saved:
     push rbx

@@ -12,7 +12,7 @@ section .text
 ; int32_t asm_clamp(int32_t v, int32_t lo, int32_t hi)
 ; Вход:  edi = v, esi = lo, edx = hi
 ; Выход: eax = min(max(v, lo), hi)
-; Портит: только rax
+; Портит: rax, флаги (caller-saved)
 ; ------------------------------------------------------------------------------
 asm_clamp:
     mov eax, edi
@@ -38,7 +38,7 @@ asm_clamp:
 ; int64_t asm_sum_array(const int32_t *arr, size_t len)
 ; Вход:  rdi = arr, rsi = len
 ; Выход: rax = сумма элементов в int64_t
-; Портит: rcx, rdx (caller-saved)
+; Портит: rax, rcx, rdx, флаги (caller-saved)
 ; ------------------------------------------------------------------------------
 asm_sum_array:
     xor eax, eax

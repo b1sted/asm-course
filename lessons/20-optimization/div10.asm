@@ -12,7 +12,7 @@ section .text
 ; uint32_t asm_div10(uint32_t x)
 ; Вход:  edi = x
 ; Выход: eax = x / 10
-; Портит: rdx (caller-saved)
+; Портит: rax, rdx, флаги (caller-saved)
 ; ------------------------------------------------------------------------------
 asm_div10:
     mov eax, edi
@@ -27,7 +27,7 @@ asm_div10:
 ; uint32_t asm_div10_hw(uint32_t x)
 ; Вход:  edi = x
 ; Выход: eax = x / 10
-; Портит: rcx, rdx (caller-saved)
+; Портит: rax, rcx, rdx, флаги (caller-saved)
 ; ------------------------------------------------------------------------------
 asm_div10_hw:
     mov eax, edi

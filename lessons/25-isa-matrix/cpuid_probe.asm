@@ -12,7 +12,8 @@ section .text
 ; void asm_cpuid_leaf(uint32_t leaf, uint32_t subleaf, uint32_t out[4])
 ; Вход:  edi = leaf, esi = subleaf, rdx = out
 ; Выход: out[0..3] = eax, ebx, ecx, edx
-; Портит: rax, rbx (восстанавливается), rcx, rdx, r8
+; Портит: rax, rcx, rdx, r8 (флаги не трогаются)
+; Сохраняет: rbx (callee-saved; push/pop в прологе и эпилоге)
 ; ------------------------------------------------------------------------------
 asm_cpuid_leaf:
     push rbx
@@ -35,7 +36,7 @@ asm_cpuid_leaf:
 ; uint64_t asm_xgetbv0(void)
 ; Вход:  нет
 ; Выход: rax = XCR0 (edx:eax)
-; Портит: rax, rdx, rcx
+; Портит: rax, rcx, rdx, флаги (caller-saved)
 ; ------------------------------------------------------------------------------
 asm_xgetbv0:
     xor ecx, ecx

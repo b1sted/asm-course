@@ -12,7 +12,7 @@ section .text
 ; int32_t asm_avx_sum8(const int32_t *arr)
 ; Вход:  rdi = arr, ровно 8 элементов int32_t
 ; Выход: eax = сумма всех восьми значений
-; Портит: ymm2, ymm3, xmm3 (caller-saved)
+; Портит: rax, ymm2, ymm3, верхние половины ymm0–ymm15 (флаги не трогаются)
 ; ------------------------------------------------------------------------------
 asm_avx_sum8:
     vmovdqu ymm2, [rdi]
@@ -31,7 +31,7 @@ asm_avx_sum8:
 ; int64_t asm_avx_find_byte(const uint8_t *buf, size_t len, uint8_t needle)
 ; Вход:  rdi = buf, rsi = len, edx = искомый байт
 ; Выход: rax = индекс первого совпадения или -1
-; Портит: rcx, rdx, r8, ymm0, ymm1 (caller-saved)
+; Портит: rax, rcx, rdx, r8, ymm0, ymm1, верхние половины ymm0–ymm15, флаги
 ; ------------------------------------------------------------------------------
 asm_avx_find_byte:
     xor eax, eax
