@@ -18,7 +18,7 @@ $(OUT)/%.o: %.asm
 	@mkdir -p $(OUT)
 	$(NASM) -f elf64 -g -F dwarf -o $@ $<
 
-$(OUT)/abi_probe_test: abi_probe_test.c $(OUT)/abi_probe.o
+$(OUT)/abi_probe_test: abi_probe_test.c $(OUT)/abi_probe.o $(OUT)/callee_check.o
 	@mkdir -p $(OUT)
 	$(CC) $(CFLAGS) -o $@ $^
 
@@ -40,7 +40,7 @@ test: build
 leaks:
 	@mkdir -p $(OUT)
 	$(CC) $(CFLAGS) $(SANITIZE) -o $(OUT)/abi_probe_test_asan \
-		abi_probe_test.c $(OUT)/abi_probe.o
+		abi_probe_test.c $(OUT)/abi_probe.o $(OUT)/callee_check.o
 	@set -eu; \
 		./$(OUT)/abi_probe_test_asan | grep -q '^abi: ok$$'; \
 		echo "24-cheatsheet: ASan/UBSan clean"
