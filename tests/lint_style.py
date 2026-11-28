@@ -635,6 +635,9 @@ def check_cppcheck(files: list[Path], reporter: Reporter) -> None:
                 "--enable=warning,performance,portability",
                 "--error-exitcode=2",
                 "--suppress=missingIncludeSystem",
+                # Newer cppcheck reports a truncated branch analysis as an
+                # informational finding; it is not a code defect.
+                "--suppress=normalCheckLevelMaxBranches",
                 "--inline-suppr",
                 str(path),
             ]
