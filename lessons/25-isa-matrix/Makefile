@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-# Lesson 25: CPUID, XCR0 and the x86-64-v1..v4 ISA matrix.
+# Урок 25: CPUID, XCR0 и матрица ISA x86-64-v1..v4.
 
 NASM := nasm
 CC := gcc

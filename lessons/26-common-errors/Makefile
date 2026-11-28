@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-# Lesson 26: reproducible ASM/GDB failures, their signals and exit codes.
+# Урок 26: воспроизводимые сбои в ASM и GDB, их сигналы и коды возврата.
 
 NASM := nasm
 LD := ld
@@ -10,8 +10,8 @@ CFLAGS := -std=c99 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -pedantic
 CFLAGS += -g -O2
 SANITIZE := -fsanitize=address,undefined -fno-omit-frame-pointer
 
-# NASM 3 encodes `mov [value], 1` as a byte write; NASM 2 rejects it because
-# the operand size is ambiguous. The lesson demonstrates both outcomes.
+# NASM 3 кодирует `mov [value], 1` как байтовую запись; NASM 2 отвергает её,
+# потому что размер операнда неоднозначен. Урок показывает оба исхода.
 NASM_MAJOR := $(shell $(NASM) -v 2>/dev/null | sed -E 's/^NASM version ([0-9]+).*/\1/')
 NASM_MODERN := $(shell test "$(NASM_MAJOR)" -ge 3 2>/dev/null && echo yes)
 

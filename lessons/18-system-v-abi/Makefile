@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-# Lesson 18: System V AMD64 ABI, variadic calls and hardened builds.
+# Урок 18: System V AMD64 ABI, функции с переменным числом аргументов и сборки с усиленной защитой.
 
 NASM := nasm
 CC := gcc

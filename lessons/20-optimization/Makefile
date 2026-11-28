@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-# Lesson 20: pipeline cost, branch prediction and constant division.
+# Урок 20: цена инструкций в конвейере, предсказание ветвлений и деление на константу.
 
 NASM := nasm
 CC := gcc

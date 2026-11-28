@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-# Lesson 13: process start stack, argc, argv and envp.
+# Урок 13: стартовый стек процесса, argc, argv и envp.
 
 NASM := nasm
 LD := ld

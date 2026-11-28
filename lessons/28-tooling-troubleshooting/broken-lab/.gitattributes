@@ -1,2 +1,2 @@
-# The CRLF fixture keeps its bytes: normalization would destroy the lesson.
+# Фикстура CRLF сохраняет свои байты: нормализация разрушила бы урок.
 hello_crlf -text -eol

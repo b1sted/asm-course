@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-# Lesson 27: hardware watchpoints, DWARF CFI unwinding and perf profiling.
+# Урок 27: аппаратные точки останова по данным, размотка DWARF CFI и профилирование через perf.
 
 NASM := nasm
 LD := ld

@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-# Lesson 19: read gcc -O0/-O2 output and mix C99 with hand-written assembly.
+# Урок 19: чтение вывода gcc -O0/-O2 и смешивание C99 с ручным ассемблером.
 
 NASM := nasm
 CC := gcc

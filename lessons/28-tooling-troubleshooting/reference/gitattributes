@@ -1,4 +1,4 @@
-# Normalize text to LF in the repository and in working trees.
+# Приводим текст к LF в репозитории и рабочих копиях.
 * text=auto eol=lf
 
 *.c      text eol=lf
@@ -10,5 +10,5 @@ Makefile text eol=lf
 *.md     text eol=lf
 *.json   text eol=lf
 
-# Fixtures that must keep their original bytes.
+# Фикстуры, сохраняющие исходные байты.
 hello_crlf -text -eol
