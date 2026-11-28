@@ -1,44 +1,48 @@
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-"""Style and lint checks for the asm-course repository.
+"""Проверки стиля и линтинга для репозитория asm-course.
 
-The script implements the machine-checkable rules from CODE_STYLEGUIDE.md:
+Скрипт реализует машиночитаемые правила из CODE_STYLEGUIDE.md:
 
-* licensing: line 1 of every ``.c``, ``.h``, ``.asm``, ``.S`` and ``.py``
-  file is ``SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0`` and
-  line 2 is strictly empty; no SPDX header may use any other identifier;
-* NASM: no tabs/CRLF, 100 columns, mandatory ``default rel``, four-space
-  indentation of data and instructions, labels in column 0, no blank line
-  right after a ``.text`` label (the blank line belongs before the label),
-  explicit memory operand size where it cannot be inferred (a deliberate
-  ambiguous-size demo may opt out with ``; lint:allow-ambiguous-size``), the
-  GNU-stack note, and a ``; syscall: name(args)`` header comment around
-  every ``syscall`` block;
-* C99: no tabs/CRLF, 100 columns, clang-format, strict syntax check with
-  ``-std=c99 -Wall -Wextra -Werror -pedantic`` and include guards;
-* Markdown: ``define`` shortcode rules, SPDX blank-line rule in code
-  snippets, banned wording from STYLEGUIDE.md, a paragraph-density
-  heuristic that rejects "walls of text" made of inline-code enumerations,
-  the ban on raw ``$$`` display math (formulas must use the theme's
-  ``equation``/``where`` shortcodes), and the strict "Типичные сбои" layout
-  (bold ``Факт``/``Причина``/``Лечение`` labels on their own hard-broken
-  lines, no ``&nbsp;``).
+* лицензирование: первая строка каждого файла ``.c``, ``.h``, ``.asm``,
+  ``.S`` и ``.py`` — это
+  ``SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0``,
+  а вторая строка строго пустая; никакой SPDX-заголовок не может
+  использовать другой идентификатор;
+* NASM: без табуляций и CRLF, 100 столбцов, обязательный ``default rel``,
+  отступ в четыре пробела для данных и инструкций, метки в столбце 0,
+  без пустой строки сразу после метки ``.text`` (пустая строка должна
+  стоять перед меткой), явный размер операнда памяти там, где его нельзя
+  вывести (для намеренной демонстрации неоднозначного размера проверку
+  можно отключить через ``; lint:allow-ambiguous-size``), пометка GNU-stack
+  и заголовочный комментарий ``; syscall: name(args)`` вокруг каждого
+  блока ``syscall`` (русское пояснение — после ``—`` или ``;``);
+* C99: без табуляций и CRLF, 100 столбцов, clang-format, строгая проверка
+  синтаксиса с ``-std=c99 -Wall -Wextra -Werror -pedantic`` и наличие
+  include guards;
+* Markdown: правила шорткода ``define``, правило пустой строки после SPDX
+  в фрагментах кода, запрещённые формулировки из STYLEGUIDE.md, эвристика
+  плотности абзаца, отвергающая «стены текста» из перечислений inline-кода,
+  запрет «сырых» блоков display-математики ``$$`` (формулы должны
+  использовать шорткоды темы ``equation``/``where``) и строгая раскладка
+  «Типичные сбои» (жирные метки ``Факт``/``Причина``/``Лечение`` на
+  отдельных строках с принудительным переносом, без ``&nbsp;``).
 
-Files that intentionally demonstrate undefined behaviour (``*_bad.c``,
-``ub_*.c``) and compiler-extension files (``ext_*.c``) are exempt from the
-strict C99 build/flags checks, as required by the style guide.
+Файлы, намеренно демонстрирующие неопределённое поведение (``*_bad.c``,
+``ub_*.c``), и файлы с расширениями компилятора (``ext_*.c``) освобождены
+от строгих проверок сборки и флагов C99, как требует руководство по стилю.
 
-Usage:
+Использование:
     python3 tests/lint_style.py [--root PATH] [--no-clang-format]
                                 [--no-cppcheck] [--quiet]
     python3 tests/lint_style.py --state [--site-root PATH]
 
-The ``--state`` mode prints one compact line per lesson from
+Режим ``--state`` печатает по одной компактной строке на урок из
 ``SITE_REPO/content/assembly``: ``slug | date | weight | defines | bridge``.
-It does not run lint checks, so a new session can recover course state
-without rereading every article.
+Проверки линтера при этом не выполняются, поэтому новая сессия может
+восстановить состояние курса, не перечитывая все статьи.
 
-Exit status is 1 when at least one rule is violated.
+Код возврата — 1, если нарушено хотя бы одно правило.
 """
 
 from __future__ import annotations
@@ -155,10 +159,10 @@ LEA_INSTRUCTIONS = {"lea"}
 SIZE_ALWAYS_REQUIRED_INSTRUCTIONS = {"movsx", "movsxd", "movzx"}
 BITS_32_RE = re.compile(r"^bits\s+32\b", re.MULTILINE)
 
-# Hugo shortcode parameters are delimited by double quotes or backticks (raw
-# strings); single quotes are not delimiters.  The value may contain ``>``
-# inside a quoted parameter, so the opening tag cannot be matched with a naive
-# non-greedy ``.*?>``.
+# Параметры шорткода Hugo заключаются в двойные кавычки или обратные
+# кавычки (сырые строки); одинарные кавычки разделителями не являются.
+# Значение может содержать ``>`` внутри параметра в кавычках, поэтому
+# открывающий тег нельзя искать наивным нежадным шаблоном ``.*?>``.
 DEFINE_OPEN_PATTERN = (
     r"\{\{(?:<|%)\s*define\b"
     r"((?:[^>\"'`]|\"[^\"]*\"|'[^']*'|`[^`]*`)*)"
@@ -193,9 +197,10 @@ FAILURE_BOLD_LABEL_RE = re.compile(
 FAILURE_LABEL_RE = re.compile(r"(Факт(?:\s+из\s+GDB)?|Причина|Лечение):")
 NBSP_RE = re.compile(r"&nbsp;|&#160;|&#xa0;", re.IGNORECASE)
 
-# Narrative voice: the author speaks in the first person singular ("я"), the
-# reader is addressed as "вы" or with an imperative. First-person plural forms
-# are banned because they blur who performed the experiment.
+# Голос повествования: автор говорит от первого лица единственного числа
+# («я»), к читателю обращаются на «вы» или в повелительном наклонении.
+# Формы первого лица множественного числа запрещены: они размывают, кто
+# именно провёл опыт.
 FIRST_PERSON_PLURAL_WORDS = (
     r"мы|нас|нам|нами|"
     r"наш(?:а|е|и|его|ей|ему|им|их|ими|ем|ую)?|"
@@ -242,9 +247,9 @@ DEFINE_BLOCK_RE = re.compile(
 SHORTCODE_TAG_RE = re.compile(r"\{\{[<%].*?[>%]\}\}", re.DOTALL)
 RAW_DISPLAY_MATH_RE = re.compile(r"\$\$")
 
-# Paragraph-density thresholds. A paragraph that accumulates several inline
-# code fragments (or several "X — ..." definitions) is an enumeration that
-# belongs in a bullet list or a compact table, not in running prose.
+# Пороги плотности абзацев. Абзац, накопивший несколько фрагментов
+# inline-кода (или несколько определений вида «X — ...»), — это перечисление,
+# которому место в маркированном списке или компактной таблице, а не в прозе.
 DENSE_DASHES = 3
 DENSE_CODE_WITH_DASHES = 5
 DENSE_DASH_PAIR = 2
@@ -269,7 +274,7 @@ C_FORBIDDEN_EXEMPT_PREFIXES = ("ub_", "ext_")
 
 
 class Reporter:
-    """Collects violations and prints them in one pass."""
+    """Собирает нарушения и выводит их за один проход."""
 
     def __init__(self, root: Path) -> None:
         self.root = root
@@ -417,7 +422,7 @@ def check_memory_sizes(path: Path, line_number: int, code: str, reporter: Report
 
 
 def check_syscall_blocks(path: Path, lines: list[str], reporter: Reporter) -> None:
-    """Require a C-style header comment and blank lines around syscall blocks."""
+    """Требует наличия заголовочного комментария в стиле C и пустых строк вокруг syscall."""
     for index, line in enumerate(lines):
         code = line.split(";", 1)[0].strip()
         if not SYSCALL_INSN_RE.match(code):
@@ -636,8 +641,8 @@ def check_cppcheck(files: list[Path], reporter: Reporter) -> None:
                 "--enable=warning,performance,portability",
                 "--error-exitcode=2",
                 "--suppress=missingIncludeSystem",
-                # Newer cppcheck reports a truncated branch analysis as an
-                # informational finding; it is not a code defect.
+                # Новые версии cppcheck сообщают об усечённом анализе ветвлений
+                # как об информационном сообщении; это не дефект кода.
                 "--suppress=normalCheckLevelMaxBranches",
                 "--inline-suppr",
                 str(path),
@@ -670,10 +675,10 @@ def check_c_syntax(path: Path, reporter: Reporter) -> None:
 
 
 def iter_prose_lines(text: str):
-    """Yield (line_number, line) outside fenced blocks and code shortcodes.
+    """Выдаёт номер строки и саму строку вне огороженных блоков и шорткодов кода.
 
-    Code snippets, terminal transcripts and inline code fragments are quotes:
-    the narrative voice rules do not apply inside them.
+    Фрагменты кода, стенограммы терминала и встроенный код — это цитаты:
+    правила повествования внутри них не действуют.
     """
     in_fence = False
     in_code_shortcode = False
@@ -700,11 +705,11 @@ def iter_prose_lines(text: str):
 
 
 def collect_prose_paragraphs(text: str) -> list[tuple[int, str]]:
-    """Return (start_line, paragraph) for narrative prose only.
+    """Возвращает начальную строку и абзац только для повествовательного текста.
 
-    Front matter, headings, fenced blocks, ``{{< code >}}`` shortcodes, tables,
-    list items, standalone shortcode/HTML lines and block continuations are
-    skipped: the density rule applies to ordinary running paragraphs.
+    Блок front matter, заголовки, огороженные блоки, шорткоды ``{{< code >}}``,
+    таблицы, элементы списков, отдельные строки шорткодов/HTML и продолжения
+    блоков пропускаются: правило плотности относится к обычным абзацам.
     """
     lines = text.lstrip("\ufeff").splitlines()
     index = 0
@@ -790,10 +795,10 @@ def collect_prose_paragraphs(text: str) -> list[tuple[int, str]]:
 
 
 def prose_paragraph_metrics(paragraph: str) -> tuple[int, int, int]:
-    """Return (inline code tokens, dash definitions, length) for a paragraph.
+    """Возвращает для абзаца число токенов inline-кода, число определений с тире и длину.
 
-    Glossary bodies inside ``define`` shortcodes are removed first: they are
-    dictionary-style tooltips, not running narrative.
+    Тексты глоссариев внутри шорткодов ``define`` сначала удаляются: это
+    словарные подсказки, а не связное повествование.
     """
     text = DEFINE_BLOCK_RE.sub(" ", paragraph)
     text = SHORTCODE_TAG_RE.sub(" ", text)
@@ -805,7 +810,7 @@ def prose_paragraph_metrics(paragraph: str) -> tuple[int, int, int]:
 def check_markdown_paragraph_density(
     path: Path, text: str, reporter: Reporter
 ) -> None:
-    """Reject prose paragraphs that are really dense enumerations."""
+    """Отвергает абзацы прозы, которые на деле являются плотными перечислениями."""
     for start, paragraph in collect_prose_paragraphs(text):
         code_tokens, dash_count, length = prose_paragraph_metrics(paragraph)
         reason = ""
@@ -840,14 +845,15 @@ def check_markdown_paragraph_density(
 def check_markdown_failure_sections(
     path: Path, text: str, reporter: Reporter
 ) -> None:
-    """Validate the strict format of the "Типичные сбои" section.
+    """Проверяет строгий формат раздела «Типичные сбои».
 
-    Every item must be a numbered list entry whose ``**Факт...:**``,
-    ``**Причина:**`` and ``**Лечение:**`` labels are bold and start their own
-    line.  Consecutive lines inside an item are joined with a trailing
-    backslash (a CommonMark hard line break); a fenced code block may replace
-    the break, but only when separated by blank lines and without a backslash
-    after the closing fence.
+    Каждый элемент должен быть пунктом нумерованного списка, где метки
+    ``**Факт...:**``, ``**Причина:**`` и ``**Лечение:**`` выделены жирным
+    и стоят в начале отдельной строки. Соседние строки внутри элемента
+    соединяются обратной косой чертой в конце строки (жёсткий перенос
+    CommonMark); огороженный блок кода может заменить перенос, но только
+    если отделён пустыми строками и после закрывающего ограждения нет
+    обратной косой черты.
     """
     lines = text.splitlines()
     bounds = None
@@ -1011,7 +1017,7 @@ def check_markdown_failure_sections(
 
 
 def check_markdown_spdx(path: Path, text: str, reporter: Reporter) -> None:
-    """Check SPDX lines inside fenced blocks and ``{{< code >}}`` shortcodes."""
+    """Проверяет строки SPDX внутри огороженных блоков и шорткодов ``{{< code >}}``."""
     lines = text.splitlines()
     in_fence = False
     in_code = False
@@ -1051,12 +1057,12 @@ def check_markdown_spdx(path: Path, text: str, reporter: Reporter) -> None:
 def check_markdown_raw_display_math(
     path: Path, text: str, reporter: Reporter
 ) -> None:
-    """Forbid raw ``$$...$$`` display math outside the ``equation`` shortcode.
+    """Запрещает «сырые» блоки display-математики ``$$...$$`` вне шорткода ``equation``.
 
-    The biforma theme renders display formulas through ``{{< equation >}}``,
-    which adds numbering and anchors. A raw ``$$`` block bypasses that layer,
-    so the same formula gets no number and no ``eqref`` target. Fenced code
-    and ``{{< code >}}`` snippets are quotes and are skipped.
+    Тема biforma выводит display-формулы через шорткод ``{{< equation >}}``,
+    который добавляет нумерацию и якоря. Сырой блок ``$$`` обходит этот
+    слой, поэтому одна и та же формула остаётся без номера и без ссылки ``eqref``.
+    Огороженный код и фрагменты ``{{< code >}}`` — цитаты, они пропускаются.
     """
     in_fence = False
     in_code_shortcode = False
@@ -1086,7 +1092,7 @@ def check_markdown_raw_display_math(
 
 
 def define_param(args: str, name: str) -> str | None:
-    """Return a quoted shortcode parameter value, unquoted."""
+    """Возвращает значение параметра шорткода без окружающих кавычек."""
     for match in DEFINE_PARAM_RE.finditer(args):
         if match.group("name") == name:
             value = match.group("value")
@@ -1095,11 +1101,11 @@ def define_param(args: str, name: str) -> str | None:
 
 
 def visible_text(fragment: str) -> str:
-    """Approximate the visible text of an inline Markdown/HTML fragment.
+    """Приблизительно вычисляет видимый текст встроенного фрагмента Markdown/HTML.
 
-    Inline code backticks are removed together with HTML tags, because both
-    are formatting.  The first remaining character is what the reader sees at
-    the start of the term.
+    Обратные кавычки inline-кода удаляются вместе с HTML-тегами, поскольку
+    и то и другое — форматирование. Первый оставшийся символ — то, что
+    читатель видит в начале термина.
     """
     fragment = re.sub(r"`([^`]*)`", r"\1", fragment)
     fragment = re.sub(r"<[^>]+>", "", fragment)
@@ -1107,7 +1113,7 @@ def visible_text(fragment: str) -> str:
 
 
 def define_opens_sentence(text: str, start: int) -> bool:
-    """Whether a define block at ``start`` opens a sentence or paragraph."""
+    """Определяет, открывает ли блок define в позиции ``start`` предложение или абзац."""
     line_start = text.rfind("\n", 0, start) + 1
     prefix = text[line_start:start]
     stripped = re.sub(r"^(?:>\s*)+", "", prefix).strip()
@@ -1133,7 +1139,7 @@ def define_opens_sentence(text: str, start: int) -> bool:
 
 
 def define_is_standalone(text: str, start: int, end: int) -> bool:
-    """Whether the define block occupies its own line/paragraph."""
+    """Определяет, занимает ли блок define собственную строку или абзац."""
     line_start = text.rfind("\n", 0, start) + 1
     line_end = text.find("\n", end)
     if line_end < 0:
@@ -1145,7 +1151,7 @@ def define_is_standalone(text: str, start: int, end: int) -> bool:
 
 
 def markdown_code_ranges(text: str) -> list[tuple[int, int]]:
-    """Return ranges occupied by fenced blocks and ``code`` shortcodes."""
+    """Возвращает диапазоны, занятые огороженными блоками и шорткодами ``code``."""
     ranges = [
         (match.start(), match.end()) for match in FENCED_CODE_RE.finditer(text)
     ]
@@ -1321,7 +1327,7 @@ def collect_files(root: Path):
 
 
 def parse_frontmatter(text: str) -> dict[str, str]:
-    """Return simple scalar front matter fields (no PyYAML dependency)."""
+    """Возвращает простые скалярные поля front matter (без зависимости от PyYAML)."""
     match = STATE_FRONTMATTER_RE.match(text.lstrip("\ufeff"))
     if match is None:
         return {}
@@ -1337,7 +1343,7 @@ def parse_frontmatter(text: str) -> dict[str, str]:
 
 
 def define_terms(text: str) -> str:
-    """Return unique define terms in document order."""
+    """Возвращает уникальные термины define в порядке документа."""
     terms: list[str] = []
     seen: set[str] = set()
     for match in DEFINE_RE.finditer(text):
@@ -1358,7 +1364,7 @@ def define_terms(text: str) -> str:
 
 
 def last_bridge_line(text: str) -> str:
-    """Return the last non-empty line inside the course bridge admonition."""
+    """Возвращает последнюю непустую строку внутри admonition-мостика курса."""
     match = STATE_BRIDGE_RE.search(text)
     if match is None:
         return "—"
@@ -1372,7 +1378,7 @@ def last_bridge_line(text: str) -> str:
 
 
 def resolve_assembly_dir(root: Path, explicit: Path | None) -> Path | None:
-    """Locate SITE_REPO/content/assembly for --state."""
+    """Находит SITE_REPO/content/assembly для режима --state."""
 
     def usable(path: Path) -> bool:
         return path.is_dir() and any(path.glob("*.md"))
@@ -1489,8 +1495,8 @@ def main() -> int:
     reporter = Reporter(root)
     asm_files, c_files, plain_files, md_files = collect_files(root)
 
-    # Course articles live in SITE_REPO; lint them too when the sibling site
-    # checkout is reachable (skipped silently in the standalone CI checkout).
+    # Статьи курса находятся в SITE_REPO; они тоже проверяются, когда соседняя
+    # копия сайта доступна (в автономной CI-копии проверка молча пропускается).
     site_assembly = resolve_assembly_dir(root, None)
     if site_assembly is not None:
         known = {path.resolve() for path in md_files}
