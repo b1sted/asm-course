@@ -10,6 +10,10 @@ BINS := $(OUT)/mem_layout $(OUT)/data_10m $(OUT)/bss_10m
 
 .PHONY: build test leaks clean
 
+# Pattern-rule objects are intermediate: keep them so `readelf -SW` works
+# after `make build`. `make clean` still removes the whole build directory.
+.PRECIOUS: $(OUT)/%.o
+
 build: $(BINS)
 
 $(OUT)/%.o: %.asm
