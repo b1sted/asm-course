@@ -15,7 +15,7 @@ section .text
     global _start
 
 _start:
-    ; Нарочно прошу 5 байт вместо всех четырнадцати: печатается только "hello".
+    ; Намеренно передаёт только 5 байт из 14: печатается "hello".
     ; syscall: write(STDOUT, message, 5)
     mov eax, SYS_WRITE
     mov edi, STDOUT

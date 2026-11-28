@@ -1,6 +1,6 @@
 ; SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-; max_array.asm — максимум ключа в массиве структур {key, tag} до sentinel -1.
+; max_array.asm — максимум ключа в массиве структур {key, tag} до маркера -1.
 ; Метка .scan_probe читается GDB: в edx лежит очередной ключ.
 
 default rel

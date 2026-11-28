@@ -44,7 +44,7 @@ envp_ready:
     mov edx, msg_none_len
 
 .print:
-    ; syscall: write(STDOUT, argv[1] or "(no args)", length)
+    ; syscall: write(STDOUT, rsi, rdx) — argv[1] или "(no args)"
     mov eax, SYS_WRITE
     mov edi, STDOUT
     syscall

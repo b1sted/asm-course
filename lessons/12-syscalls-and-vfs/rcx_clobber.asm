@@ -62,7 +62,7 @@ raw_errno:
     add r8d, 10
 
 .errno_done:
-    ; syscall: exit(12 if both clobbered and raw -ENOENT)
+    ; syscall: exit(r8d) — 12 при затёртых rcx/r11 и сыром -ENOENT
     mov edi, r8d
     mov eax, SYS_EXIT
     syscall
