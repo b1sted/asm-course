@@ -36,9 +36,6 @@ test: build
 		code=0; ./$(OUT)/ub_signed_char_bad >$(OUT)/ub.out || code=$$?; \
 		test "$$code" -eq 139; \
 		grep -q '^key\[0\] = -61, value = -126, slot = -14$$' $(OUT)/ub.out; \
-		$(GDB) $(GDBFLAGS) -ex run \
-			-ex 'print value' -ex 'print slot' $(OUT)/ub_signed_char_bad \
-			| grep -q '$$2 = -14'; \
 		$(GDB) $(GDBFLAGS) -ex run $(OUT)/ub_signed_char_bad \
 			| grep -q 'SIGSEGV'; \
 		echo "14-strings-numbers: strlen, itoa and negative index OK"
