@@ -91,35 +91,35 @@
 
 | # | Урок | Статья | Исходники |
 | :---: | :--- | :--- | :--- |
-| 00 | Зачем читать ассемблер в 2026 | [читать](https://basted.ru/assembly/00-intro/) | [`lessons/00-intro`](https://github.com/b1sted/asm-course/tree/main/lessons/00-intro) |
-| 01 | Сборка и путь до ELF | [читать](https://basted.ru/assembly/01-setup/) | [`lessons/01-setup`](https://github.com/b1sted/asm-course/tree/main/lessons/01-setup) |
-| 02 | Терминальный рентген бинарника | [читать](https://basted.ru/assembly/02-terminal-tools/) | [`lessons/02-terminal-tools`](https://github.com/b1sted/asm-course/tree/main/lessons/02-terminal-tools) |
-| 03 | Регистры x86-64 и `mov` | [читать](https://basted.ru/assembly/03-registers/) | [`lessons/03-registers`](https://github.com/b1sted/asm-course/tree/main/lessons/03-registers) |
-| 04 | Первая программа: `_start` и `syscall` | [читать](https://basted.ru/assembly/04-first-program/) | [`lessons/04-first-program`](https://github.com/b1sted/asm-course/tree/main/lessons/04-first-program) |
-| 05 | Отладчик GDB | [читать](https://basted.ru/assembly/05-gdb-basics/) | [`lessons/05-gdb-basics`](https://github.com/b1sted/asm-course/tree/main/lessons/05-gdb-basics) |
-| 06 | Байты в памяти и Little-Endian | [читать](https://basted.ru/assembly/06-memory-data/) | [`lessons/06-memory-data`](https://github.com/b1sted/asm-course/tree/main/lessons/06-memory-data) |
-| 07 | Арифметика, биты и `RFLAGS` | [читать](https://basted.ru/assembly/07-arithmetic-flags/) | [`lessons/07-arithmetic-flags`](https://github.com/b1sted/asm-course/tree/main/lessons/07-arithmetic-flags) |
-| 08 | Ветвления и циклы | [читать](https://basted.ru/assembly/08-control-flow/) | [`lessons/08-control-flow`](https://github.com/b1sted/asm-course/tree/main/lessons/08-control-flow) |
-| 09 | Виртуальная память и стек | [читать](https://basted.ru/assembly/09-stack/) | [`lessons/09-stack`](https://github.com/b1sted/asm-course/tree/main/lessons/09-stack) |
-| 10 | Функции, рекурсия и хвостовой вызов | [читать](https://basted.ru/assembly/10-functions/) | [`lessons/10-functions`](https://github.com/b1sted/asm-course/tree/main/lessons/10-functions) |
-| 11 | Массивы, структуры и SIB-адресация | [читать](https://basted.ru/assembly/11-addressing-arrays/) | [`lessons/11-addressing-arrays`](https://github.com/b1sted/asm-course/tree/main/lessons/11-addressing-arrays) |
-| 12 | Граница с ОС: `syscall` и VFS | [читать](https://basted.ru/assembly/12-syscalls-and-vfs/) | [`lessons/12-syscalls-and-vfs`](https://github.com/b1sted/asm-course/tree/main/lessons/12-syscalls-and-vfs) |
-| 13 | Стартовый стек: `argc`, `argv`, `envp` | [читать](https://basted.ru/assembly/13-command-line-args/) | [`lessons/13-command-line-args`](https://github.com/b1sted/asm-course/tree/main/lessons/13-command-line-args) |
-| 14 | Строки и числа: `strlen`, `atoi`, `itoa` | [читать](https://basted.ru/assembly/14-strings-numbers/) | [`lessons/14-strings-numbers`](https://github.com/b1sted/asm-course/tree/main/lessons/14-strings-numbers) |
-| 15 | 128-битная арифметика | [читать](https://basted.ru/assembly/15-128bit-arithmetic/) | [`lessons/15-128bit-arithmetic`](https://github.com/b1sted/asm-course/tree/main/lessons/15-128bit-arithmetic) |
-| 16 | IEEE 754, x87 и SSE2 | [читать](https://basted.ru/assembly/16-float-x87-sse2/) | [`lessons/16-float-x87-sse2`](https://github.com/b1sted/asm-course/tree/main/lessons/16-float-x87-sse2) |
-| 17 | Модули, линковка и PLT/GOT | [читать](https://basted.ru/assembly/17-linking-plt-got/) | [`lessons/17-linking-plt-got`](https://github.com/b1sted/asm-course/tree/main/lessons/17-linking-plt-got) |
-| 18 | System V AMD64 ABI | [читать](https://basted.ru/assembly/18-system-v-abi/) | [`lessons/18-system-v-abi`](https://github.com/b1sted/asm-course/tree/main/lessons/18-system-v-abi) |
-| 19 | C99 → ASM: `gcc -O0/-O2` | [читать](https://basted.ru/assembly/19-c-to-asm/) | [`lessons/19-c-to-asm`](https://github.com/b1sted/asm-course/tree/main/lessons/19-c-to-asm) |
-| 20 | Конвейер, ветвления и цена инструкций | [читать](https://basted.ru/assembly/20-optimization/) | [`lessons/20-optimization`](https://github.com/b1sted/asm-course/tree/main/lessons/20-optimization) |
-| 21 | Векторный SIMD: AVX2 | [читать](https://basted.ru/assembly/21-simd-avx2/) | [`lessons/21-simd-avx2`](https://github.com/b1sted/asm-course/tree/main/lessons/21-simd-avx2) |
-| 22 | Виртуальная память: `mmap` и арена | [читать](https://basted.ru/assembly/22-mmap-allocator/) | [`lessons/22-mmap-allocator`](https://github.com/b1sted/asm-course/tree/main/lessons/22-mmap-allocator) |
-| 23 | Атомарность: `lock cmpxchg`, `futex`, TLS | [читать](https://basted.ru/assembly/23-cpu-atomics/) | [`lessons/23-cpu-atomics`](https://github.com/b1sted/asm-course/tree/main/lessons/23-cpu-atomics) |
-| 24 | Шпаргалка x86-64 и System V ABI | [читать](https://basted.ru/assembly/24-cheatsheet/) | [`lessons/24-cheatsheet`](https://github.com/b1sted/asm-course/tree/main/lessons/24-cheatsheet) |
-| 25 | ISA-матрица: CPUID и XCR0 | [читать](https://basted.ru/assembly/25-isa-matrix/) | [`lessons/25-isa-matrix`](https://github.com/b1sted/asm-course/tree/main/lessons/25-isa-matrix) |
-| 26 | Топ ошибок в ASM и GDB | [читать](https://basted.ru/assembly/26-common-errors/) | [`lessons/26-common-errors`](https://github.com/b1sted/asm-course/tree/main/lessons/26-common-errors) |
-| 27 | Продвинутая отладка и профайлинг | [читать](https://basted.ru/assembly/27-advanced-debugging/) | [`lessons/27-advanced-debugging`](https://github.com/b1sted/asm-course/tree/main/lessons/27-advanced-debugging) |
-| 28 | Диагностика окружения и рабочий цикл | [читать](https://basted.ru/assembly/28-tooling-troubleshooting/) | [`lessons/28-tooling-troubleshooting`](https://github.com/b1sted/asm-course/tree/main/lessons/28-tooling-troubleshooting) |
+| 00 | Зачем читать ассемблер в 2026 | [читать](https://basted.ru/assembly/00-intro/) | [`lessons/00-intro`](lessons/00-intro) |
+| 01 | Сборка и путь до ELF | [читать](https://basted.ru/assembly/01-setup/) | [`lessons/01-setup`](lessons/01-setup) |
+| 02 | Терминальный рентген бинарника | [читать](https://basted.ru/assembly/02-terminal-tools/) | [`lessons/02-terminal-tools`](lessons/02-terminal-tools) |
+| 03 | Регистры x86-64 и `mov` | [читать](https://basted.ru/assembly/03-registers/) | [`lessons/03-registers`](lessons/03-registers) |
+| 04 | Первая программа: `_start` и `syscall` | [читать](https://basted.ru/assembly/04-first-program/) | [`lessons/04-first-program`](lessons/04-first-program) |
+| 05 | Отладчик GDB | [читать](https://basted.ru/assembly/05-gdb-basics/) | [`lessons/05-gdb-basics`](lessons/05-gdb-basics) |
+| 06 | Байты в памяти и Little-Endian | [читать](https://basted.ru/assembly/06-memory-data/) | [`lessons/06-memory-data`](lessons/06-memory-data) |
+| 07 | Арифметика, биты и `RFLAGS` | [читать](https://basted.ru/assembly/07-arithmetic-flags/) | [`lessons/07-arithmetic-flags`](lessons/07-arithmetic-flags) |
+| 08 | Ветвления и циклы | [читать](https://basted.ru/assembly/08-control-flow/) | [`lessons/08-control-flow`](lessons/08-control-flow) |
+| 09 | Виртуальная память и стек | [читать](https://basted.ru/assembly/09-stack/) | [`lessons/09-stack`](lessons/09-stack) |
+| 10 | Функции, рекурсия и хвостовой вызов | [читать](https://basted.ru/assembly/10-functions/) | [`lessons/10-functions`](lessons/10-functions) |
+| 11 | Массивы, структуры и SIB-адресация | [читать](https://basted.ru/assembly/11-addressing-arrays/) | [`lessons/11-addressing-arrays`](lessons/11-addressing-arrays) |
+| 12 | Граница с ОС: `syscall` и VFS | [читать](https://basted.ru/assembly/12-syscalls-and-vfs/) | [`lessons/12-syscalls-and-vfs`](lessons/12-syscalls-and-vfs) |
+| 13 | Стартовый стек: `argc`, `argv`, `envp` | [читать](https://basted.ru/assembly/13-command-line-args/) | [`lessons/13-command-line-args`](lessons/13-command-line-args) |
+| 14 | Строки и числа: `strlen`, `atoi`, `itoa` | [читать](https://basted.ru/assembly/14-strings-numbers/) | [`lessons/14-strings-numbers`](lessons/14-strings-numbers) |
+| 15 | 128-битная арифметика | [читать](https://basted.ru/assembly/15-128bit-arithmetic/) | [`lessons/15-128bit-arithmetic`](lessons/15-128bit-arithmetic) |
+| 16 | IEEE 754, x87 и SSE2 | [читать](https://basted.ru/assembly/16-float-x87-sse2/) | [`lessons/16-float-x87-sse2`](lessons/16-float-x87-sse2) |
+| 17 | Модули, линковка и PLT/GOT | [читать](https://basted.ru/assembly/17-linking-plt-got/) | [`lessons/17-linking-plt-got`](lessons/17-linking-plt-got) |
+| 18 | System V AMD64 ABI | [читать](https://basted.ru/assembly/18-system-v-abi/) | [`lessons/18-system-v-abi`](lessons/18-system-v-abi) |
+| 19 | C99 → ASM: `gcc -O0/-O2` | [читать](https://basted.ru/assembly/19-c-to-asm/) | [`lessons/19-c-to-asm`](lessons/19-c-to-asm) |
+| 20 | Конвейер, ветвления и цена инструкций | [читать](https://basted.ru/assembly/20-optimization/) | [`lessons/20-optimization`](lessons/20-optimization) |
+| 21 | Векторный SIMD: AVX2 | [читать](https://basted.ru/assembly/21-simd-avx2/) | [`lessons/21-simd-avx2`](lessons/21-simd-avx2) |
+| 22 | Виртуальная память: `mmap` и арена | [читать](https://basted.ru/assembly/22-mmap-allocator/) | [`lessons/22-mmap-allocator`](lessons/22-mmap-allocator) |
+| 23 | Атомарность: `lock cmpxchg`, `futex`, TLS | [читать](https://basted.ru/assembly/23-cpu-atomics/) | [`lessons/23-cpu-atomics`](lessons/23-cpu-atomics) |
+| 24 | Шпаргалка x86-64 и System V ABI | [читать](https://basted.ru/assembly/24-cheatsheet/) | [`lessons/24-cheatsheet`](lessons/24-cheatsheet) |
+| 25 | ISA-матрица: CPUID и XCR0 | [читать](https://basted.ru/assembly/25-isa-matrix/) | [`lessons/25-isa-matrix`](lessons/25-isa-matrix) |
+| 26 | Топ ошибок в ASM и GDB | [читать](https://basted.ru/assembly/26-common-errors/) | [`lessons/26-common-errors`](lessons/26-common-errors) |
+| 27 | Продвинутая отладка и профайлинг | [читать](https://basted.ru/assembly/27-advanced-debugging/) | [`lessons/27-advanced-debugging`](lessons/27-advanced-debugging) |
+| 28 | Диагностика окружения и рабочий цикл | [читать](https://basted.ru/assembly/28-tooling-troubleshooting/) | [`lessons/28-tooling-troubleshooting`](lessons/28-tooling-troubleshooting) |
 
 Каждый урок живёт в `lessons/NN-slug/` и содержит собственный `Makefile`,
 исходники стендов и автотесты. Контракт каталога описан в
