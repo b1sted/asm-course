@@ -1,4 +1,4 @@
-# Build artifacts
+# Артефакты сборки
 build/
 out/
 *.o
@@ -13,14 +13,14 @@ out/
 *.bin
 *.map
 
-# Debug symbols and crash dumps
+# Отладочные символы и аварийные дампы
 *.dSYM/
 core
 core.*
 vgcore.*
 *.core
 
-# Sanitizer and coverage output
+# Вывод санитайзеров и покрытия кода
 *.gcda
 *.gcno
 *.gcov
@@ -28,15 +28,15 @@ vgcore.*
 *.profdata
 *.su
 
-# Tooling caches and generated files
+# Кэши инструментов и сгенерированные файлы
 __pycache__/
 *.py[cod]
 .cache/
 compile_commands.json
 
-# Editors and OS metadata
+# Метаданные редакторов и ОС
 .vscode/
-# ... except the lesson 27 workspace configs, which are part of the lesson.
+# ... за исключением конфигураций рабочего пространства урока 27: они часть урока.
 !lessons/27-advanced-debugging/.vscode/
 !lessons/27-advanced-debugging/.vscode/*.json
 .idea/
@@ -46,11 +46,11 @@ compile_commands.json
 .DS_Store
 Thumbs.db
 
-# Hugo output (the site lives in a separate repository)
+# Вывод Hugo (сайт находится в отдельном репозитории)
 public/
 resources/
 .hugo_build.lock
 
-# Logs and temporary files
+# Журналы и временные файлы
 *.log
 *.tmp

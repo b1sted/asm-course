@@ -1,4 +1,4 @@
-# Normalize every text file to LF in the repository and in working trees.
+# Приводим все текстовые файлы к LF в репозитории и рабочих копиях.
 * text=auto eol=lf
 
 *.c        text eol=lf
@@ -19,7 +19,7 @@ Makefile   text eol=lf
 LICENSE         text eol=lf
 LICENSE-CONTENT text eol=lf
 
-# Binary assets, when they appear in lesson directories.
+# Бинарные файлы в каталогах уроков.
 *.png      binary
 *.jpg      binary
 *.jpeg     binary

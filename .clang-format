@@ -11,7 +11,8 @@ MaxEmptyLinesToKeep: 1
 LineEnding: LF
 InsertNewlineAtEOF: true
 
-# K&R скобки: функции с новой строки, управление и struct/enum/union — на той же
+# Скобки в стиле K&R: у функций — с новой строки, у управляющих конструкций
+# и struct/enum/union — на той же строке
 BreakBeforeBraces: Custom
 BraceWrapping:
   AfterCaseLabel: false
