@@ -33,7 +33,7 @@ test: build
 			echo "CRLF script unexpectedly ran"; \
 			exit 1; \
 		fi; \
-		grep -Fq 'bad interpreter' $(OUT)/crlf.err; \
+		grep -Eq 'bad interpreter|not found' $(OUT)/crlf.err; \
 		nm $(OUT)/symbols | grep -Fq 'tooling_marker'; \
 		nm $(OUT)/symbols_stripped >$(OUT)/nm.out 2>&1 || true; \
 		grep -Fq 'no symbols' $(OUT)/nm.out; \

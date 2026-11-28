@@ -48,7 +48,7 @@ jobs:
               dnf install -y git ca-certificates
             install: |
               dnf install -y gcc make nasm binutils gdb strace vim-common file \
-                clang-tools-extra cppcheck python3
+                clang-tools-extra cppcheck python3 libasan libubsan
           - name: Arch Linux
             image: archlinux:latest
             bootstrap: |

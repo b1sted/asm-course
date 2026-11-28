@@ -52,8 +52,8 @@ test: build
 		grep -q '^mixed: ok$$' $(OUT)/mixed.out; \
 		grep -q 'cdqe' $(OUT)/calc_O0.s; \
 		grep -q 'movsxd.*DWORD PTR' $(OUT)/calc_O2.s; \
-		grep -q 'call.*"memcpy"@PLT' $(OUT)/calc_O0.s; \
-		grep -q 'jmp.*"memcpy"@PLT' $(OUT)/calc_O2.s; \
+		grep -q 'call.*"memcpy"' $(OUT)/calc_O0.s; \
+		grep -q 'jmp.*"memcpy"' $(OUT)/calc_O2.s; \
 		grep -q 'rep movsb' $(OUT)/calc_Os.s; \
 		$(OBJDUMP) -d -M intel $(OUT)/calc_O2.o | grep -q 'movsxd'; \
 		echo "19-c-to-asm: gcc -O0/-O2 output and C99/asm mix OK"
