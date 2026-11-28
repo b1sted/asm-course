@@ -1,98 +1,187 @@
-# asm-course
+<h3 align="center">Ассемблер x86-64 после C99</h3>
 
-Учебный репозиторий курса «x86-64 изнутри»: строгий C99 и NASM для Linux
-x86-64. Здесь лежат только код уроков, стенды, тесты и инфраструктура
-проверки; статьи курса публикуются из отдельного репозитория сайта.
+<p align="center">
+    <strong>
+    29 уроков о том, во что превращается C99 после компилятора:<br>
+    регистры, память, стек, System V ABI, отладка и реальная цена инструкций.
+    </strong>
+</p>
 
-## Чему учит курс
+<p align="center">
+    <a href="https://github.com/b1sted/asm-course/actions/workflows/ci.yml">
+        <img src="https://img.shields.io/github/actions/workflow/status/b1sted/asm-course/ci.yml?style=flat-square&label=CI" alt="CI">
+    </a>
+    <a href="https://basted.ru/assembly">
+        <img src="https://img.shields.io/badge/Курс-basted.ru-3B82F6?style=flat-square" alt="Курс">
+    </a>
+    <a href="#лицензии">
+        <img src="https://img.shields.io/badge/Код-PolyForm--Noncommercial--1.0.0-yellow?style=flat-square" alt="Лицензия кода">
+    </a>
+    <a href="LICENSE-CONTENT">
+        <img src="https://img.shields.io/badge/Контент-CC%20BY--NC%204.0-lightgrey?style=flat-square" alt="Лицензия контента">
+    </a>
+</p>
 
-- читать ассемблер, который генерирует компилятор C99;
-- понимать регистры, память, стек, вызовы функций и System V AMD64 ABI;
-- отлаживать и профилировать код через `gdb`, `objdump`, `readelf`, `strace`;
-- видеть реальную стоимость инструкций, ветвлений, кэшей и системных вызовов.
+<p align="center">
+    <a href="#о-курсе">О курсе</a> •
+    <a href="#ключевые-идеи">Ключевые идеи</a> •
+    <a href="#маршрут-курса">Маршрут</a> •
+    <a href="#структура-репозитория">Структура</a> •
+    <a href="#требования">Требования</a> •
+    <a href="#сборка-и-тесты">Сборка</a> •
+    <a href="#ci">CI</a> •
+    <a href="#лицензии">Лицензии</a>
+</p>
 
-Каждый урок — это одна центральная идея, воспроизводимый стенд и проверяемые
-факты из терминала. Никаких «примерно так работает»: все дампы, коды возврата
-и листинги в статьях снимаются с реально собранного кода.
+<hr>
+
+Репозиторий с кодом, C99-стендами, автотестами и матрицей CI к курсу
+[«Ассемблер x86-64 после C99»](https://basted.ru/assembly).
+
+## О курсе
+
+Курс написан для тех, кто уже программирует на C99 и хочет понимать, во что
+компилятор превращает их код. x86-64 здесь разбирается не как набор мнемоник
+для заучивания, а как рабочий инструмент: вы читаете выхлоп `gcc -S`, смотрите
+регистры и память в GDB, проверяете системные вызовы через `strace` и измеряете
+стоимость инструкций на реальном процессоре.
+
+Каждый урок — это одна центральная идея, самодостаточный стенд и проверяемые
+факты из терминала. Все дампы, коды возврата и листинги в статьях снимаются с
+реально собранного кода, а не пишутся «примерно так».
+
+Материал разбит на четыре этапа: сначала терминал, `nasm` и `gdb -batch`
+становятся привычными инструментами, затем появляются память и стек, потом
+граница с ОС и алгоритмы, и только в конце — мост с C99, ABI, компилятор и
+железо. Ранние уроки не требуют держать в голове весь x86-64 сразу.
+
+## Ключевые идеи
+
+- **Регистровое окно `rax/eax/ax/ah/al` — это одно физическое место.** Запись
+  в `eax` обнуляет старшие 32 бита `rax`, а `mov r8b, ah` не собирается: `ah`
+  недоступен в инструкциях с REX-префиксом.
+- **`syscall` затирает `rcx` и `r11`** — ядро использует их для адреса
+  возврата и `RFLAGS`, поэтому аргумент, оставленный в `rcx`, теряется.
+- **`inc` не трогает `CF`.** Перенос сохраняется от предыдущей операции, и
+  многобайтное сложение с `inc` между частями ломается.
+- **`jg` и `ja` — разные инструкции на одних и тех же байтах.** Один и тот же
+  `cmp` после перехода трактует знаковые и беззнаковые операнды по-разному.
+- **`movaps` падает на невыровненном `rsp`**, а `printf` требует `al` для
+  числа векторных аргументов — System V AMD64 ABI не прощает мелочей.
+- **10 МиБ в `.bss` не занимают места на диске**, но занимают виртуальное
+  адресное пространство; страница появляется только после первого касания.
+- **`loop` медленнее, чем `dec` + `jnz`**, а предсказуемая ветка дешевле
+  `cmov`: цена инструкции определяется конвейером, а не длиной мнемоники.
+- **`lock cmpxchg` удерживает кэш-линию, а `futex` нужен только для сна.**
+  Атомарность и блокировка — разные задачи, и решаются они разными средствами.
+
+## Маршрут курса
+
+| Этап | Уроки | Что внутри |
+| :--- | :--- | :--- |
+| Ориентация и сборка | [00](https://basted.ru/assembly/00-intro/)–[02](https://basted.ru/assembly/02-terminal-tools/) | Путь от C99 до ELF, `nasm`, `ld`, `gcc`, `readelf`, `objdump`, `nm`, `xxd` |
+| Первые инструкции и отладчик | [03](https://basted.ru/assembly/03-registers/)–[05](https://basted.ru/assembly/05-gdb-basics/) | Регистры, `_start`, `syscall`, breakpoints, `stepi`, чтение памяти в GDB |
+| Данные, управление и память | [06](https://basted.ru/assembly/06-memory-data/)–[11](https://basted.ru/assembly/11-addressing-arrays/) | `.rodata`/`.data`/`.bss`, Little-Endian, `RFLAGS`, `jcc`, стек, кадр `rbp`, SIB |
+| Граница с ОС и алгоритмы | [12](https://basted.ru/assembly/12-syscalls-and-vfs/)–[16](https://basted.ru/assembly/16-float-x87-sse2/) | VFS и `errno`, `argc`/`argv`/`envp`, строки и числа, `RDX:RAX`, IEEE 754, x87/SSE2 |
+| C99 ↔ x86-64 | [17](https://basted.ru/assembly/17-linking-plt-got/)–[19](https://basted.ru/assembly/19-c-to-asm/) | `global`/`extern`/`weak`, PLT/GOT, System V ABI, чтение `gcc -O0/-O2` |
+| Как реально работает железо | [20](https://basted.ru/assembly/20-optimization/)–[23](https://basted.ru/assembly/23-cpu-atomics/) | Конвейер и `cmov`, магическое деление, BMI, AVX2, `mmap`, `lock cmpxchg`, `futex`, TLS |
+| Справочный и диагностический блок | [24](https://basted.ru/assembly/24-cheatsheet/)–[28](https://basted.ru/assembly/28-tooling-troubleshooting/) | Шпаргалка, ISA-матрица, топ ошибок, watchpoints, CFI, `perf`, диагностика окружения |
+
+Каждый урок живёт в `lessons/NN-slug/` и содержит собственный `Makefile`,
+исходники стендов и автотесты. Контракт каталога описан в
+[`lessons/README.md`](lessons/README.md).
 
 ## Структура репозитория
 
 ```text
-lessons/
-  NN-slug/          # код одного урока: Makefile, *.asm, *.c, тесты
-tests/
-  lint_style.py     # проверки C99/NASM/Markdown по CODE_STYLEGUIDE.md
-  run_all.sh        # полный локальный прогон всех проверок
-.github/workflows/
-  ci.yml            # Ubuntu, Debian, Fedora, Arch Linux
-Makefile            # единые цели сборки и проверки
+.
+├── lessons/
+│   ├── 00-intro/ … 28-tooling-troubleshooting/
+│   │   ├── Makefile            # build, test, leaks, clean
+│   │   └── *.asm, *.c, *.h     # стенды урока и проверки
+│   └── README.md               # контракт каталога урока
+├── tests/
+│   ├── lint_style.py           # SPDX, C99, NASM и Markdown-проверки
+│   └── run_all.sh              # полный локальный прогон, как в CI
+├── scripts/
+│   └── cpu_features.c          # зонд матрицы ISA по CPUID и XCR0
+├── .github/
+│   └── workflows/ci.yml        # Ubuntu, Debian, Fedora и Arch Linux
+├── Makefile                    # единые цели сборки и проверки
+├── CODE_STYLEGUIDE.md          # правила C99, NASM и лицензионных заголовков
+├── LICENSE                     # PolyForm Noncommercial 1.0.0 (код)
+└── LICENSE-CONTENT             # CC BY-NC 4.0 (тексты и документация)
 ```
-
-Контракт каталога урока описан в [`lessons/README.md`](lessons/README.md).
 
 ## Требования
 
 Обязательный набор для Linux x86-64:
 
-- `nasm` 2.15+ (проверяется и на 3.x);
-- `gcc` с поддержкой `-std=c99` и `-fsanitize=address,undefined`;
-- `ld`, `objdump`, `readelf`, `nm` из binutils;
-- `gdb`, `strace`, `xxd`, `make`, `python3`;
-- `clang-format` для проверки форматирования C99;
-- `cppcheck` для статического анализа (входит в `make lint`).
+- **`nasm` 2.15+** — листинги проверены на 2.15 и 3.x;
+- **`gcc`** с поддержкой `-std=c99` и `-fsanitize=address,undefined`;
+- **binutils**: `ld`, `objdump`, `readelf`, `nm`, `size`, `strip`;
+- **`gdb`**, **`strace`**, **`xxd`**, **`file`**, **`make`**, **`python3`**;
+- **`clang-format`** для проверки форматирования C99;
+- **`cppcheck`** для статического анализа в `make lint`.
 
 Опционально: `perf`, `dmesg`, `clang-tidy`. Если окружение не даёт прав на
-`perf`/`dmesg`, уроки используют доступные замены (`gdb`, `strace`, `echo $?`,
-`clock_gettime(CLOCK_MONOTONIC, ...)`) и явно фиксируют это в тексте.
+`perf` или `dmesg`, уроки используют доступные замены (`gdb`, `strace`,
+`echo $?`, `clock_gettime(CLOCK_MONOTONIC, ...)`) и явно фиксируют это в тексте.
 
-## Команды
+Для уроков 21 и 25 нужен процессор с AVX2 и работающий `CPUID`/`XCR0`.
+Код соберётся и без AVX2, но абсолютные значения замеров будут другими.
+
+## Сборка и тесты
+
+Корневой `Makefile` вызывает одноимённые цели в каждом `lessons/*/Makefile`:
 
 ```bash
-make format-check   # clang-format + отступы/длина строк/GNU-stack в *.asm
-make build          # собрать все уроки
-make test           # прогнать все тесты (exit code, stdout, stderr)
+make format-check   # clang-format + отступы, длина строк и GNU-stack в *.asm
+make build          # собрать все стенды
+make test           # прогнать автотесты: exit code, stdout, stderr
 make leaks          # C99-стенды под ASan/UBSan
 make lint           # cppcheck + аудит NASM и Markdown
 make clean          # удалить артефакты сборки
 ```
 
-`make` вызывает одноимённые цели в `lessons/*/Makefile`. Пока уроков нет,
-цели завершаются успешно и печатают, что проверять нечего.
-
-Полный локальный прогон:
+`format-check` дополнительно проверяет SPDX-заголовки, `default rel`, явные
+размеры операндов и `section .note.GNU-stack` в каждом `.asm`-файле. Полный
+локальный прогон совпадает с CI:
 
 ```bash
 ./tests/run_all.sh
 ```
 
-## Стиль кода
+Каждый урок самодостаточен: его можно собрать и запустить отдельно.
 
-Источник истины — `CODE_STYLEGUIDE.md`:
-
-- C99: `-std=c99 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -pedantic`,
-  4 пробела, 100 колонок, snake_case, фиксированные типы из `<stdint.h>`;
-- NASM: `default rel`, 4 пробела, явный размер памяти, метки в колонке 0,
-  `section .note.GNU-stack noalloc noexec nowrite progbits`;
-- C99 ↔ ASM: функции на ассемблере имеют префикс `asm_`, соблюдают System V
-  AMD64 ABI, сохраняют callee-saved регистры и выравнивание стека.
+```bash
+make -C lessons/21-simd-avx2 build
+make -C lessons/21-simd-avx2 test
+```
 
 ## CI
 
-`.github/workflows/ci.yml` запускает `format-check`, `build`, `test`, `leaks`
-и `lint` в четырёх окружениях: Ubuntu 24.04, Debian 13, Fedora 42 и
-Arch Linux (актуальный образ).
+`.github/workflows/ci.yml` собирает и проверяет репозиторий в четырёх
+окружениях: Ubuntu 24.04, Debian 13, Fedora и Arch Linux. В каждом
+выполняются `format-check`, `build`, `test`, `leaks` и `lint`.
 
-## Лицензия
+Матрица отвечает за то, что код собирается на разных дистрибутивах и
+версиях `nasm`, а тесты действительно проверяют коды возврата, `stdout`,
+`stderr` и инварианты стендов. Тайминги в CI не публикуются: виртуальные
+машины GitHub Actions не дают воспроизводимых замеров, поэтому измерения
+из уроков снимаются на выделенном стенде.
 
-Репозиторий использует две лицензии:
+## Лицензии
 
-- **Код** (`lessons/**`, `tests/**`, `Makefile`, CI) — PolyForm Noncommercial
-  License 1.0.0, официальный SPDX: `PolyForm-Noncommercial-1.0.0`.
-  Полный текст — в [`LICENSE`](LICENSE).
-- **Контент и документация** (`README.md`, `lessons/README.md`, статьи курса) —
-  Creative Commons Attribution-NonCommercial 4.0 International,
-  официальный SPDX: `CC-BY-NC-4.0`. Текст лицензии:
-  <https://creativecommons.org/licenses/by-nc/4.0/legalcode>.
+- **Код** (`lessons/**`, `tests/**`, `scripts/**`, `Makefile`, `.github/`) —
+  [PolyForm Noncommercial 1.0.0](LICENSE). SPDX:
+  `PolyForm-Noncommercial-1.0.0`.
+- **Контент и документация** (`README.md`, `lessons/README.md`,
+  `CODE_STYLEGUIDE.md`, статьи курса) — [CC BY-NC 4.0](LICENSE-CONTENT).
+  SPDX: `CC-BY-NC-4.0`.
 
+Коммерческое использование без отдельного разрешения автора не допускается.
 Код в листингах статей распространяется по PolyForm Noncommercial 1.0.0;
 сами тексты статей — по CC BY-NC 4.0.
+
+Автор: **Никита Мандрыкин** · [basted.ru](https://basted.ru)
