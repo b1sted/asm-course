@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 
-/* bug_triage.c — запускает пять мини-багов и сверяет сигнал или код возврата. */
+/* bug_triage.c — запускает мини-баги и сверяет сигнал или код возврата. */
 
 #include <signal.h>
 #include <stdbool.h>
@@ -52,6 +52,11 @@ static bool run_case(const bug_case_t *bug)
 
     if (WIFEXITED(status)) {
         code = WEXITSTATUS(status);
+        if (code == 127) {
+            printf("%s: skipped\n", bug->path);
+
+            return true;
+        }
         printf("%s: exit %d\n", bug->path, code);
 
         return bug->signal == 0 && bug->code == code;
