@@ -92,7 +92,8 @@ GNU_STACK_MARKER = "; lint:allow-missing-gnu-stack"
 AMBIGUOUS_SIZE_MARKER = "; lint:allow-ambiguous-size"
 SYSCALL_INSN_RE = re.compile(r"^(?:syscall|int\s+0x80)$", re.IGNORECASE)
 SYSCALL_HEADER_RE = re.compile(
-    r"^    ;\s*syscall:\s*[A-Za-z_][A-Za-z0-9_]*\(.*\)\s*$"
+    r"^    ;\s*syscall:\s*[A-Za-z_][A-Za-z0-9_]*\(.*\)"
+    r"(?:\s*(?:—|;)\s*\S.*)?\s*$"
 )
 SIZE_RE = re.compile(
     r"\b(?:byte|word|dword|qword|tword|oword|yword|zword)\b", re.IGNORECASE
