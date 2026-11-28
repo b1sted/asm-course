@@ -50,7 +50,7 @@ test: build
 			-ex 'print/x $$eax' | grep -q '0x11223345'; \
 		$(NASM) -f elf64 -g -F dwarf -o $(OUT)/bad_db.o bad_db.asm \
 			2>$(OUT)/bad-db.err; \
-		grep -q 'byte exceeds bounds' $(OUT)/bad-db.err; \
+		grep -q 'byte.*exceeds bounds' $(OUT)/bad-db.err; \
 		objdump -s -j .data $(OUT)/bad_db.o | grep -q '^ 0000 44'; \
 		$(NASM) -f elf64 -g -F dwarf -o $(OUT)/bad_bss.o bad_bss.asm \
 			2>$(OUT)/bad-bss.err; \
