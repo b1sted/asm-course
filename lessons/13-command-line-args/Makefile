@@ -6,6 +6,7 @@ NASM := nasm
 LD := ld
 GDB := gdb
 OUT := build
+ENVP_CHECK := envp_check.gdb
 GDBFLAGS := -q --nx -batch -ex 'set debuginfod enabled off' \
 	-ex 'set pagination off'
 
@@ -34,11 +35,8 @@ test: build
 		$(GDB) $(GDBFLAGS) -ex 'break _start' -ex 'run alpha beta' \
 			-ex 'x/s *(char**)($$rsp+16)' $(OUT)/args_inspect \
 			| grep -Eq '0x[0-9a-f]+:[[:space:]]+"alpha"'; \
-		$(GDB) $(GDBFLAGS) -ex 'unset environment' \
-			-ex 'set environment FOO=bar' -ex 'break envp_ready' \
-			-ex 'run alpha beta' -ex 'print/d *(long*)($$r10-8)' \
-			-ex 'x/s *(char**)$$r10' $(OUT)/args_inspect \
-			| grep -q '"FOO=bar"'; \
+		$(GDB) $(GDBFLAGS) -x $(ENVP_CHECK) $(OUT)/args_inspect \
+			| grep -q '^found: FOO=bar$$'; \
 		code=0; ./$(OUT)/ret_bad || code=$$?; \
 		test "$$code" -eq 139; \
 		$(GDB) $(GDBFLAGS) -ex run $(OUT)/ret_bad \
