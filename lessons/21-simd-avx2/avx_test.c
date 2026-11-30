@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 
-/* avx_test.c — проверка AVX2-ядер, CPUID/XCR0 и выровненных буферов. */
+/* avx_test.c — AVX2 kernel tests, CPUID/XCR0 and aligned buffers. */
 
 #include <inttypes.h>
 #include <stdbool.h>

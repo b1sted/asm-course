@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 
-/* arena_test.c — страницы, ленивая выдача памяти и 1000 блоков из арены. */
+/* arena_test.c — pages, lazy memory allocation and 1000 blocks from the arena. */
 
 #include <inttypes.h>
 #include <stdbool.h>

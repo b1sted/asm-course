@@ -1,6 +1,6 @@
 ; SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-; div10.asm — деление uint32_t на 10 умножением на магическую константу.
+; div10.asm — uint32_t division by 10 via multiplication by a magic constant.
 
 default rel
 
@@ -10,9 +10,9 @@ section .text
 
 ; ------------------------------------------------------------------------------
 ; uint32_t asm_div10(uint32_t x)
-; Вход:  edi = x
-; Выход: eax = x / 10
-; Портит: rax, rdx, флаги (caller-saved)
+; Input:     edi = x
+; Output:    eax = x / 10
+; Clobbers:  rax, rdx, flags (caller-saved)
 ; ------------------------------------------------------------------------------
 asm_div10:
     mov eax, edi
@@ -25,9 +25,9 @@ asm_div10:
 
 ; ------------------------------------------------------------------------------
 ; uint32_t asm_div10_hw(uint32_t x)
-; Вход:  edi = x
-; Выход: eax = x / 10
-; Портит: rax, rcx, rdx, флаги (caller-saved)
+; Input:     edi = x
+; Output:    eax = x / 10
+; Clobbers:  rax, rcx, rdx, flags (caller-saved)
 ; ------------------------------------------------------------------------------
 asm_div10_hw:
     mov eax, edi

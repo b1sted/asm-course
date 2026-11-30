@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 
-/* calc.c — C99-версии суммы и копирования: один исходник для -O0, -O2 и -Os. */
+/* calc.c — C99 versions of sum and copy: one source for -O0, -O2 and -Os. */
 
 #include <stddef.h>
 #include <stdint.h>

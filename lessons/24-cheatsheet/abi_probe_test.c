@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 
-/* abi_probe_test.c — проверка шпаргалки по аргументам, SIB, флагам и callee-saved. */
+/* abi_probe_test.c — cheatsheet checks for arguments, SIB, flags and callee-saved. */
 
 #include <inttypes.h>
 #include <stdbool.h>
@@ -40,7 +40,7 @@ int main(void)
     ok = check("flags_overflow", asm_flags_probe(INT64_MIN, 1), 0x800) && ok;
     ok = check("callee_saved", asm_callee_saved(0x1000), 0x4333) && ok;
 
-    /* Не изменять формат вывода в stdout: дополнительная строка выводится только при ошибках. */
+    /* Do not change the stdout format: the extra line is printed only on errors. */
     if (asm_callee_check(0x1000) != 1) {
         printf("callee_check: rbx/r12/rax not preserved\n");
         ok = false;

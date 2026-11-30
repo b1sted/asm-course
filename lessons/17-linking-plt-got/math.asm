@@ -1,6 +1,6 @@
 ; SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-; math.asm — обычный объектный модуль со строгим глобальным символом.
+; math.asm — an ordinary object module with a strong global symbol.
 
 default rel
 
@@ -9,9 +9,9 @@ section .text
 
 ; ------------------------------------------------------------------------------
 ; int32_t asm_scale(int32_t value)
-; Вход:  edi = value
-; Выход: eax = value * 3 + 1
-; Портит: ничего, кроме eax (флаги не трогаются)
+; Input:     edi = value
+; Output:    eax = value * 3 + 1
+; Clobbers:  nothing except eax (flags are untouched)
 ; ------------------------------------------------------------------------------
 asm_scale:
     lea eax, [rdi + rdi * 2 + 1]

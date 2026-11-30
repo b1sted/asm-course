@@ -1,6 +1,6 @@
 ; SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-; abi_probe.asm — четыре факта из шпаргалки: аргументы, SIB, RFLAGS и callee-saved.
+; abi_probe.asm — four facts from the cheatsheet: arguments, SIB, RFLAGS and callee-saved.
 
 default rel
 
@@ -14,9 +14,9 @@ section .text
 
 ; ------------------------------------------------------------------------------
 ; int64_t asm_sum6(int64_t a, int64_t b, int64_t c, int64_t d, int64_t e, int64_t f)
-; Вход:  rdi, rsi, rdx, rcx, r8, r9
-; Выход: rax = a + b + c + d + e + f
-; Портит: rax, флаги (caller-saved)
+; Input:     rdi, rsi, rdx, rcx, r8, r9
+; Output:    rax = a + b + c + d + e + f
+; Clobbers:  rax, flags (caller-saved)
 ; ------------------------------------------------------------------------------
 asm_sum6:
     lea rax, [rdi + rsi]
@@ -29,9 +29,9 @@ asm_sum6:
 
 ; ------------------------------------------------------------------------------
 ; int32_t asm_pick_sib(const int32_t *arr, size_t index)
-; Вход:  rdi = arr, rsi = index
-; Выход: eax = arr[index]
-; Портит: rax (флаги не трогаются)
+; Input:     rdi = arr, rsi = index
+; Output:    eax = arr[index]
+; Clobbers:  rax (flags are untouched)
 ; ------------------------------------------------------------------------------
 asm_pick_sib:
     mov eax, dword [rdi + rsi * 4]
@@ -40,9 +40,9 @@ asm_pick_sib:
 
 ; ------------------------------------------------------------------------------
 ; uint64_t asm_flags_probe(int64_t a, int64_t b)
-; Вход:  rdi = a, rsi = b
-; Выход: rax = CF, ZF, SF и OF из a - b в битах 0, 6, 7 и 11
-; Портит: rax, флаги
+; Input:     rdi = a, rsi = b
+; Output:    rax = CF, ZF, SF and OF from a - b in bits 0, 6, 7 and 11
+; Clobbers:  rax, flags
 ; ------------------------------------------------------------------------------
 asm_flags_probe:
     mov rax, rdi
@@ -55,10 +55,10 @@ asm_flags_probe:
 
 ; ------------------------------------------------------------------------------
 ; uint64_t asm_callee_saved(uint64_t x)
-; Вход:  rdi = x
-; Выход: rax = x + 0x1111 + 0x2222
-; Портит: rax, флаги (caller-saved)
-; Сохраняет: rbx, r12 (callee-saved; push/pop в прологе и эпилоге)
+; Input:     rdi = x
+; Output:    rax = x + 0x1111 + 0x2222
+; Clobbers:  rax, flags (caller-saved)
+; Preserves: rbx, r12 (callee-saved; push/pop in the prologue and epilogue)
 ; ------------------------------------------------------------------------------
 asm_callee_saved:
     push rbx

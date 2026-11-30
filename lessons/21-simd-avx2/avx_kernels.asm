@@ -1,6 +1,6 @@
 ; SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-; avx_kernels.asm — сумма восьми int32 и поиск байта на AVX2.
+; avx_kernels.asm — sum of eight int32 values and byte search on AVX2.
 
 default rel
 
@@ -10,9 +10,9 @@ section .text
 
 ; ------------------------------------------------------------------------------
 ; int32_t asm_avx_sum8(const int32_t *arr)
-; Вход:  rdi = arr, ровно 8 элементов int32_t
-; Выход: eax = сумма всех восьми значений
-; Портит: rax, ymm2, ymm3, верхние половины ymm0–ymm15 (флаги не трогаются)
+; Input:     rdi = arr, exactly 8 int32_t elements
+; Output:    eax = sum of all eight values
+; Clobbers:  rax, ymm2, ymm3, upper halves of ymm0–ymm15 (flags are untouched)
 ; ------------------------------------------------------------------------------
 asm_avx_sum8:
     vmovdqu ymm2, [rdi]
@@ -29,9 +29,9 @@ asm_avx_sum8:
 
 ; ------------------------------------------------------------------------------
 ; int64_t asm_avx_find_byte(const uint8_t *buf, size_t len, uint8_t needle)
-; Вход:  rdi = buf, rsi = len, edx = искомый байт
-; Выход: rax = индекс первого совпадения или -1
-; Портит: rax, rcx, rdx, r8, ymm0, ymm1, верхние половины ymm0–ymm15, флаги
+; Input:     rdi = buf, rsi = len, edx = byte to find
+; Output:    rax = index of the first match or -1
+; Clobbers:  rax, rcx, rdx, r8, ymm0, ymm1, upper halves of ymm0–ymm15, flags
 ; ------------------------------------------------------------------------------
 asm_avx_find_byte:
     xor eax, eax

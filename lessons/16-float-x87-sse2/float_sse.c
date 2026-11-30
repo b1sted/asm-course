@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 
-/* float_sse.c — C99-стенд: двоичные дроби, сравнение и тихое NaN. */
+/* float_sse.c — C99 testbed: binary fractions, comparison and quiet NaN. */
 
 #include <inttypes.h>
 #include <stdint.h>

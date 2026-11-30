@@ -1,6 +1,6 @@
 ; SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-; abi_misalign.asm — вызов printf с rsp % 16 == 8 нарушает System V ABI.
+; abi_misalign.asm — calling printf with rsp % 16 == 8 violates the System V ABI.
 
 default rel
 

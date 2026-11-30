@@ -1,6 +1,6 @@
 ; SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-; arena.asm — арена поверх mmap: одна страничная область на все выдачи.
+; arena.asm — an mmap-backed arena: one page range for all allocations.
 
 default rel
 
@@ -11,7 +11,7 @@ default rel
 %define PAGE_SHIFT 12
 %define ARENA_ALIGN 16
 
-; Раскладка arena_t: [0] base, [8] size, [16] used.
+; arena_t layout: [0] base, [8] size, [16] used.
 
 section .text
     global asm_arena_init
@@ -20,10 +20,10 @@ section .text
 
 ; ------------------------------------------------------------------------------
 ; int asm_arena_init(arena_t *arena, size_t pages)
-; Вход:  rdi = arena, rsi = число страниц
-; Выход: eax = 0 при успехе, -1 при ошибке; поля arena заполнены или обнулены
-; Портит: rax, rcx, rdx, rsi, rdi, r8, r9, r10, r11, флаги
-; Сохраняет: rbx (callee-saved; якорь arena, push/pop)
+; Input:     rdi = arena, rsi = number of pages
+; Output:    eax = 0 on success, -1 on error; arena fields are filled or zeroed
+; Clobbers:  rax, rcx, rdx, rsi, rdi, r8, r9, r10, r11, flags
+; Preserves: rbx (callee-saved; arena anchor, push/pop)
 ; ------------------------------------------------------------------------------
 asm_arena_init:
     push rbx
@@ -61,9 +61,9 @@ asm_arena_init:
 
 ; ------------------------------------------------------------------------------
 ; void *asm_arena_alloc(arena_t *arena, size_t bytes)
-; Вход:  rdi = arena, rsi = запрошенный размер
-; Выход: rax = выровненный блок или NULL при исчерпании
-; Портит: rax, rcx, rdx, rsi, r8, флаги
+; Input:     rdi = arena, rsi = requested size
+; Output:    rax = aligned block or NULL when exhausted
+; Clobbers:  rax, rcx, rdx, rsi, r8, flags
 ; ------------------------------------------------------------------------------
 asm_arena_alloc:
     add rsi, ARENA_ALIGN - 1
@@ -90,10 +90,10 @@ asm_arena_alloc:
 
 ; ------------------------------------------------------------------------------
 ; void asm_arena_destroy(arena_t *arena)
-; Вход:  rdi = arena
-; Выход: нет значения; поля arena обнуляются
-; Портит: rax, rcx, rsi, rdi, r11, флаги
-; Сохраняет: rbx (callee-saved; push/pop)
+; Input:     rdi = arena
+; Output:    no value; arena fields are zeroed
+; Clobbers:  rax, rcx, rsi, rdi, r11, flags
+; Preserves: rbx (callee-saved; push/pop)
 ; ------------------------------------------------------------------------------
 asm_arena_destroy:
     push rbx

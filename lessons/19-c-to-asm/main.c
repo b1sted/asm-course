@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 
-/* main.c — C99-стенд, смешивающий ручные функции из funcs.asm и calc.c. */
+/* main.c — a C99 testbed mixing the hand-written functions from funcs.asm and calc.c. */
 
 #include <inttypes.h>
 #include <stdbool.h>
