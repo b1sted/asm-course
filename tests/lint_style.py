@@ -37,10 +37,15 @@ Usage:
                                 [--no-cppcheck] [--quiet]
     python3 tests/lint_style.py --state [--site-root PATH]
 
-``--state`` mode prints one compact line per lesson from
-``SITE_REPO/content/assembly``: ``slug | date | weight | defines | bridge``.
+``--state`` mode prints one compact line per lesson from the first available
+``content/assembly`` checkout: ``slug | date | weight | defines | bridge``.
 The lint checks are not run in that mode, so a new session can restore the
-course state without rereading every article.
+course state without rereading every article. When linting, every discovered
+site checkout is checked: ``SITE_REPO`` may list several site roots separated
+by ``os.pathsep``, and the script also discovers ``../site`` and the
+``basted.ru`` / ``basted.dev`` checkouts under ``../../sites``. Site findings
+are advisory (warnings) because the articles live in a different repository;
+pass ``--strict-sites`` to make them fail the run.
 
 The exit code is 1 if at least one rule is violated.
 """
@@ -299,6 +304,15 @@ class Reporter:
         if not quiet:
             print("OK: style checks passed", file=sys.stderr)
         return 0
+
+    def report_warnings(self) -> None:
+        for path, line, message in sorted(self.errors):
+            print(f"{path}:{line}: {message}")
+        print(
+            f"\nWARN: {len(self.errors)} site content finding(s); "
+            "rerun with --strict-sites to fail",
+            file=sys.stderr,
+        )
 
 
 def is_exempt_c(path: Path) -> bool:
@@ -1377,48 +1391,77 @@ def last_bridge_line(text: str) -> str:
     return "—"
 
 
-def resolve_assembly_dir(root: Path, explicit: Path | None) -> Path | None:
-    """Find SITE_REPO/content/assembly for --state mode."""
+def resolve_assembly_dirs(root: Path, explicit: Path | None) -> list[Path]:
+    """Find every available SITE_REPO/content/assembly checkout."""
 
     def usable(path: Path) -> bool:
         return path.is_dir() and any(path.glob("*.md"))
 
-    if explicit is not None:
-        base = explicit.expanduser()
-        for candidate in (base / "content" / "assembly", base / "assembly", base):
-            if usable(candidate):
-                return candidate
-        return None
+    def expand(base: Path, allow_direct: bool = False) -> list[Path]:
+        candidates = [base / "content" / "assembly", base / "assembly"]
+        if allow_direct:
+            candidates.append(base)
+        return candidates
 
-    candidates: list[Path] = []
+    if explicit is not None:
+        return [
+            candidate
+            for candidate in expand(explicit.expanduser(), allow_direct=True)
+            if usable(candidate)
+        ][:1]
+
+    roots: list[Path] = []
     site_env = os.environ.get("SITE_REPO")
     if site_env:
-        base = Path(site_env).expanduser()
-        candidates.extend([base / "content" / "assembly", base])
+        for entry in site_env.split(os.pathsep):
+            if entry.strip():
+                roots.append(Path(entry).expanduser())
+
     logical_pwd = Path(os.environ.get("PWD", os.getcwd()))
-    candidates.extend(
+    roots.extend(
         [
-            logical_pwd / "site" / "content" / "assembly",
-            logical_pwd.parent / "site" / "content" / "assembly",
-            root.parent / "site" / "content" / "assembly",
-            root.parent.parent / "site" / "content" / "assembly",
+            logical_pwd / "site",
+            logical_pwd.parent / "site",
+            root.parent / "site",
+            root.parent.parent / "site",
         ]
     )
-    for candidate in candidates:
-        if usable(candidate):
-            return candidate
-    return None
+    sites_parent = root.parent.parent / "sites"
+    for name in ("basted.ru", "basted.dev"):
+        candidate = sites_parent / name
+        if candidate.is_dir():
+            roots.append(candidate)
+
+    found: list[Path] = []
+    seen: set[Path] = set()
+    env_roots = {
+        Path(entry).expanduser()
+        for entry in (site_env or "").split(os.pathsep)
+        if entry.strip()
+    }
+    for base in roots:
+        for candidate in expand(base, allow_direct=base in env_roots):
+            if not usable(candidate):
+                continue
+            resolved = candidate.resolve()
+            if resolved in seen:
+                continue
+            seen.add(resolved)
+            found.append(resolved)
+    return found
 
 
 def print_state(root: Path, site_root: Path | None) -> int:
-    assembly_dir = resolve_assembly_dir(root, site_root)
-    if assembly_dir is None:
+    assembly_dirs = resolve_assembly_dirs(root, site_root)
+    if not assembly_dirs:
         print(
-            "error: cannot find SITE_REPO/content/assembly; "
-            "pass --site-root /path/to/site or set SITE_REPO",
+            "error: cannot find any SITE_REPO/content/assembly; "
+            "pass --site-root /path/to/site or set SITE_REPO "
+            "(several roots may be separated by os.pathsep)",
             file=sys.stderr,
         )
         return 2
+    assembly_dir = assembly_dirs[0]
 
     rows: list[tuple[int, str, str]] = []
     for path in sorted(assembly_dir.glob("*.md")):
@@ -1475,12 +1518,17 @@ def main() -> int:
     parser.add_argument(
         "--state",
         action="store_true",
-        help="print one summary line per lesson from SITE_REPO/content/assembly",
+        help="print one summary line per lesson from the first site checkout",
     )
     parser.add_argument(
         "--site-root",
         type=Path,
-        help="Hugo site root for --state (default: $SITE_REPO or ../site)",
+        help="Hugo site root for --state (default: first of $SITE_REPO or discovered sites)",
+    )
+    parser.add_argument(
+        "--strict-sites",
+        action="store_true",
+        help="fail on site article findings instead of reporting warnings",
     )
     arguments = parser.parse_args()
 
@@ -1495,15 +1543,20 @@ def main() -> int:
     reporter = Reporter(root)
     asm_files, c_files, plain_files, md_files = collect_files(root)
 
-    # Course articles live in SITE_REPO; they are also checked when a
-    # neighbouring copy of the site is available (silently skipped in a
-    # standalone CI copy).
-    site_assembly = resolve_assembly_dir(root, None)
-    if site_assembly is not None:
-        known = {path.resolve() for path in md_files}
+    # Course articles live in the site checkouts; every discovered site is
+    # checked when a neighbouring copy is available (silently skipped in a
+    # standalone CI copy). Their findings are advisory unless --strict-sites
+    # is passed: the articles live in a different repository.
+    site_md_files: list[Path] = []
+    known = {path.resolve() for path in md_files}
+    for site_assembly in resolve_assembly_dirs(root, None):
         for path in sorted(site_assembly.glob("*.md")):
-            if path.resolve() not in known:
-                md_files.append(path)
+            if not STATE_LESSON_RE.match(path.name):
+                continue
+            resolved = path.resolve()
+            if resolved not in known:
+                known.add(resolved)
+                site_md_files.append(path)
 
     for path in asm_files:
         text = read_text(path, reporter)
@@ -1534,6 +1587,14 @@ def main() -> int:
         if text is not None:
             check_markdown(path, text, reporter)
 
+    site_reporter = Reporter(root)
+    for path in site_md_files:
+        text = read_text(path, site_reporter)
+        if text is not None:
+            check_markdown(path, text, site_reporter)
+    if arguments.strict_sites:
+        reporter.errors.extend(site_reporter.errors)
+
     if not arguments.no_clang_format:
         check_clang_format(c_to_format, reporter, tool_missing_is_error=True)
     if not arguments.no_cppcheck:
@@ -1544,10 +1605,15 @@ def main() -> int:
     if not arguments.quiet:
         print(
             f"Scanned {len(asm_files)} asm, {len(c_files)} C, "
-            f"{len(plain_files)} plain source, {len(md_files)} markdown file(s).",
+            f"{len(plain_files)} plain source, "
+            f"{len(md_files) + len(site_md_files)} markdown file(s).",
             file=sys.stderr,
         )
-    return reporter.report(arguments.quiet)
+    site_warnings = 0
+    if site_reporter.errors and not arguments.strict_sites:
+        site_reporter.report_warnings()
+        site_warnings = len(site_reporter.errors)
+    return reporter.report(arguments.quiet or bool(site_warnings))
 
 
 if __name__ == "__main__":
