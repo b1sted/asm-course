@@ -1,33 +1,34 @@
-# Контракт каталога урока
+# Lesson directory contract
 
-Каждый урок живёт в `lessons/NN-slug/` и содержит собственный `Makefile`.
-Корневой `Makefile` не знает деталей урока: он вызывает в каждом каталоге
-цели `build`, `test`, `leaks`, `clean`, если они объявлены.
+Each lesson lives in `lessons/NN-slug/` and contains its own `Makefile`.
+The root `Makefile` knows nothing about lesson details: it invokes the
+`build`, `test`, `leaks`, and `clean` targets in each directory, if declared.
 
-Обязательный минимум `lessons/NN-slug/Makefile`:
+The minimum required `lessons/NN-slug/Makefile`:
 
-| Цель     | Назначение                                                        |
+| Target   | Purpose                                                           |
 |----------|-------------------------------------------------------------------|
-| `build`  | собрать все стенды урока (NASM + C99)                             |
-| `test`   | прогнать автотесты: коды возврата, `stdout`, `stderr`, инварианты |
-| `leaks`  | прогнать C99-стенды под ASan/UBSan                                |
-| `clean`  | удалить объектные файлы и бинарники                               |
+| `build`  | build all lesson testbeds (NASM + C99)                            |
+| `test`   | run the automated tests: exit codes, `stdout`, `stderr`, invariants |
+| `leaks`  | run C99 testbeds under ASan/UBSan                                 |
+| `clean`  | remove object files and binaries                                  |
 
-Требования к содержанию:
+Content requirements:
 
-- исходники — только `*.asm`, `*.c`, `*.h` по
+- sources are only `*.asm`, `*.c`, `*.h`, following
   [`CODE_STYLEGUIDE.md`](../CODE_STYLEGUIDE.md);
-- первая строка каждого исходника — SPDX-идентификатор
-  `PolyForm-Noncommercial-1.0.0`, вторая строка — пустая;
-- артефакты сборки складываются в `build/` внутри каталога урока;
-- файлы, которые намеренно демонстрируют падение или UB, называются
-  `*_bad.c` или `ub_*.c` и имеют комментарий в первой строке;
-- расширения вне строгого C99 называются `ext_*.c` и собираются отдельной
-  целью с явной пометкой в `Makefile`;
-- урок не зависит от файлов другого урока: каждый каталог самодостаточен;
-- `make -C lessons/NN-slug build test` проходит без предупреждений, а
-  `make format-check` в корне не находит нарушений.
+- the first line of every source is the SPDX identifier
+  `PolyForm-Noncommercial-1.0.0`, the second line is blank;
+- build artifacts go into `build/` inside the lesson directory;
+- files that intentionally demonstrate a crash or UB are named `*_bad.c` or
+  `ub_*.c` and carry a comment on the first line;
+- extensions outside strict C99 are named `ext_*.c` and are built by a separate
+  target with an explicit note in the `Makefile`;
+- a lesson does not depend on files from another lesson: each directory is
+  self-contained;
+- `make -C lessons/NN-slug build test` passes without warnings, and
+  `make format-check` at the root finds no violations.
 
-Эталонный шаблон — самый маленький урок, например
-[`00-intro`](00-intro/): в нём есть `Makefile`, C99-стенд и проверки
-`build`, `test`, `leaks`, `clean`.
+The reference template is the smallest lesson, for example
+[`00-intro`](00-intro/): it contains a `Makefile`, a C99 testbed, and the
+`build`, `test`, `leaks`, and `clean` checks.

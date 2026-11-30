@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-# Корневой Makefile — точка входа сборки: у каждого урока свой Makefile
-# с целями build/test/leaks/clean. Он лишь вызывает их в каждом уроке
-# и запускает проверки стиля по всему репозиторию.
+# The root Makefile is the build entry point: each lesson has its own Makefile
+# with build/test/leaks/clean targets. It only invokes them in every lesson and
+# runs the repository-wide style checks.
 
 SHELL := /bin/sh
 PYTHON ?= python3
@@ -26,8 +26,8 @@ help:
 		'' \
 		'Lesson directories are discovered from lessons/*/Makefile.'
 
-# Запустить цель во всех каталогах уроков, где она объявлена.
-# Благодаря пробному запуску (-n) отсутствие необязательных целей не срывает обход.
+# Run a target in every lesson directory where it is declared.
+# A dry run (-n) keeps a missing optional target from aborting the walk.
 define run_in_lessons
 	@set -eu; \
 	dirs='$(LESSON_DIRS)'; \
