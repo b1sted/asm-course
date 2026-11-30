@@ -1,6 +1,6 @@
 ; SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-; bad_bss.asm — намеренная ошибка: инициализация памяти внутри .bss.
+; bad_bss.asm — a deliberate error: initializing memory inside .bss.
 
 default rel
 

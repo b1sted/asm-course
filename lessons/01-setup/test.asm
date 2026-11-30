@@ -1,6 +1,6 @@
 ; SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-; test.asm — минимальная программа ELF64: write(1, "ok\n", 3) и exit(0).
+; test.asm — a minimal ELF64 program: write(1, "ok\n", 3) and exit(0).
 
 default rel
 

@@ -1,6 +1,6 @@
 ; SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-; imm_trap.asm — shl на 4 даёт ×16, а счётчик сдвига маскируется по ширине.
+; imm_trap.asm — shl by 4 multiplies by 16, while the shift count is masked by width.
 
 default rel
 

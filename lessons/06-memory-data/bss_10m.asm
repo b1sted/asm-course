@@ -1,6 +1,6 @@
 ; SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-; bss_10m.asm — те же 10 MiB, но в .bss: на диске их нет.
+; bss_10m.asm — the same 10 MiB, but in .bss: it takes no space on disk.
 
 default rel
 

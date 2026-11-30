@@ -1,6 +1,6 @@
 ; SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-; test32.asm — программа для ELF32 (i386) с вызовом int 0x80.
+; test32.asm — an ELF32 (i386) program using int 0x80.
 
 bits 32
 

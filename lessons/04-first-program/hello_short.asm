@@ -1,6 +1,6 @@
 ; SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-; hello_short.asm — тот же буфер и другая длина: ядро пишет ровно rdx байт.
+; hello_short.asm — the same buffer with a different length: the kernel writes exactly rdx bytes.
 
 default rel
 
@@ -15,7 +15,7 @@ section .text
     global _start
 
 _start:
-    ; Намеренно передаёт только 5 байт из 14: печатается "hello".
+    ; Deliberately passes only 5 of the 14 bytes: "hello" is printed.
     ; syscall: write(STDOUT, message, 5)
     mov eax, SYS_WRITE
     mov edi, STDOUT

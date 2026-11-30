@@ -1,6 +1,6 @@
 ; SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-; regs_lab.asm — окна rax/eax/ax/ah/al и запись в eax.
+; regs_lab.asm — the rax/eax/ax/ah/al windows and writes to eax.
 
 default rel
 

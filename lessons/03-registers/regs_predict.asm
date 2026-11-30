@@ -1,6 +1,6 @@
 ; SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-; regs_predict.asm — вторая последовательность окон rax для самопроверки.
+; regs_predict.asm — a second sequence of rax windows for self-checking.
 
 default rel
 

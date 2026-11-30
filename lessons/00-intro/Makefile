@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-# Урок 00: путь от C99 к машинному коду и миф об одном такте.
+# Lesson 00: the path from C99 to machine code and the one-cycle myth.
 
 CC := gcc
 

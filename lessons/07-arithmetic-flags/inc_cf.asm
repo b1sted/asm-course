@@ -1,8 +1,8 @@
 ; SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-; inc_cf.asm — inc не трогает CF, add трогает; оба бита уходят в код возврата.
-; pushfq/pop временно сохраняют RFLAGS в стек и снимают снимок в регистр,
-; чтобы прочитать бит CF; устройство стека разбирается в уроке 09.
+; inc_cf.asm — inc does not touch CF, add does; both bits go into the exit code.
+; pushfq/pop temporarily save RFLAGS on the stack and take a snapshot into a
+; register so the CF bit can be read; the stack layout is covered in lesson 09.
 
 default rel
 
@@ -12,8 +12,8 @@ section .text
     global _start
 
 _start:
-    ; clc сбрасывает CF в 0 до опыта: иначе флаг мог остаться
-    ; от предыдущей операции и исказить снимок.
+    ; clc clears CF to 0 before the experiment: otherwise the flag could remain
+    ; from the previous operation and distort the snapshot.
     clc
     mov eax, 0xFFFFFFFF
     inc eax

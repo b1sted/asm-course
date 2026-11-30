@@ -1,6 +1,6 @@
 ; SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-; probe.asm — функция asm_marker: возвращает адрес строки из .rodata.
+; probe.asm — the asm_marker function: returns the address of a string in .rodata.
 
 default rel
 
@@ -12,9 +12,9 @@ section .text
 
 ; ------------------------------------------------------------------------------
 ; const char *asm_marker(void)
-; Вход:  нет
-; Выход: rax = адрес строки marker
-; Портит: ничего, кроме rax (флаги не трогаются)
+; Input:     none
+; Output:    rax = address of the marker string
+; Clobbers:  nothing except rax (flags are untouched)
 ; ------------------------------------------------------------------------------
 asm_marker:
     lea rax, [marker]

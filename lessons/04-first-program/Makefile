@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-# Урок 04: _start, системные вызовы write и exit, а также явная длина буфера.
+# Lesson 04: _start, the write and exit system calls, and an explicit buffer length.
 
 NASM := nasm
 LD := ld

@@ -1,6 +1,6 @@
 ; SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-; mem_layout.asm — три секции данных и порядок байтов в памяти.
+; mem_layout.asm — three data sections and byte order in memory.
 
 default rel
 
@@ -30,7 +30,7 @@ _start:
     mov edx, banner_len
     syscall
 
-    ; читает value32 из .data, прибавляет 1 и сохраняет результат в .bss
+    ; reads value32 from .data, adds 1, and stores the result in .bss
     mov eax, dword [value32]
     add eax, 1
     mov dword [scratch], eax

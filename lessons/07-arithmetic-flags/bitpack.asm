@@ -1,6 +1,6 @@
 ; SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-; bitpack.asm — два 4-битных поля в одном байте: упаковка и распаковка.
+; bitpack.asm — two 4-bit fields in one byte: packing and unpacking.
 
 default rel
 

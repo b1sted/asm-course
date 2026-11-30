@@ -1,6 +1,6 @@
 ; SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-; bad_partial.asm — намеренная ошибка: байтовая запись в 32-битное поле.
+; bad_partial.asm — a deliberate error: a byte write into a 32-bit field.
 
 default rel
 

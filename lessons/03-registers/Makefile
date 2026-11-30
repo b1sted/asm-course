@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-# Урок 03: регистры общего назначения, окна rax и префикс REX.
+# Lesson 03: general-purpose registers, the rax windows, and the REX prefix.
 
 NASM := nasm
 LD := ld
