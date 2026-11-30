@@ -1,6 +1,6 @@
 ; SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-; weak_logger.asm — слабое определение логгера, которое можно не подключать.
+; weak_logger.asm — a weak definition of the logger that may be left out.
 
 default rel
 
@@ -16,9 +16,9 @@ section .text
 
 ; ------------------------------------------------------------------------------
 ; void asm_log_value(int32_t value)
-; Вход:  edi = value (значение не используется, важен только факт вызова)
-; Выход: нет; пишет строку в stderr
-; Портит: rax, rcx, rdx, rsi, rdi, r11 (syscall; флаги не трогаются)
+; Input:     edi = value (the value is unused; only the fact of the call matters)
+; Output:    none; writes a line to stderr
+; Clobbers:  rax, rcx, rdx, rsi, rdi, r11 (syscall; flags are untouched)
 ; ------------------------------------------------------------------------------
 asm_log_value:
     ; syscall: write(STDERR, logger_msg, logger_len)

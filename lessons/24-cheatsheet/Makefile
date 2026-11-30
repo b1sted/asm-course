@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-# Урок 24: шпаргалка по x86-64 и System V ABI, проверяемая C99-стендом.
+# Lesson 24: an x86-64 and System V ABI cheatsheet verified by a C99 testbed.
 
 NASM := nasm
 CC := gcc

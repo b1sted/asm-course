@@ -1,6 +1,6 @@
 ; SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-; bad_printf.asm — double передан в xmm0, но al = 0 скрывает его от printf.
+; bad_printf.asm — a double is passed in xmm0, but al = 0 hides it from printf.
 
 default rel
 

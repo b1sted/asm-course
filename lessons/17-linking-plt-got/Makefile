@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-# Урок 17: модули, слабые символы, перемещения PLT и GOT.
+# Lesson 17: modules, weak symbols, PLT and GOT relocations.
 
 NASM := nasm
 CC := gcc
@@ -26,7 +26,7 @@ $(OUT)/main_weak: $(OUT)/main.o $(OUT)/weak_logger.o $(OUT)/libmath.a
 	$(CC) -nostartfiles -pie -o $@ $(OUT)/main.o $(OUT)/weak_logger.o \
 		-L$(OUT) -lmath
 
-# Тот же main без объекта weak_logger.o: слабый extern становится нулём.
+# The same main without weak_logger.o: the weak extern becomes zero.
 $(OUT)/main_noweak: $(OUT)/main.o $(OUT)/libmath.a
 	$(CC) -nostartfiles -pie -o $@ $(OUT)/main.o -L$(OUT) -lmath
 

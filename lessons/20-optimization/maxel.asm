@@ -1,6 +1,6 @@
 ; SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-; maxel.asm — максимум массива int32_t: ветка против безветвевого cmov.
+; maxel.asm — maximum of an int32_t array: a branch versus branchless cmov.
 
 default rel
 
@@ -10,9 +10,9 @@ section .text
 
 ; ------------------------------------------------------------------------------
 ; int32_t asm_max_branchy(const int32_t *arr, size_t len)
-; Вход:  rdi = arr, rsi = len (len >= 1)
-; Выход: eax = максимальный элемент
-; Портит: rax, rcx, rdx, флаги (caller-saved)
+; Input:     rdi = arr, rsi = len (len >= 1)
+; Output:    eax = maximum element
+; Clobbers:  rax, rcx, rdx, flags (caller-saved)
 ; ------------------------------------------------------------------------------
 asm_max_branchy:
     mov eax, dword [rdi]
@@ -36,9 +36,9 @@ asm_max_branchy:
 
 ; ------------------------------------------------------------------------------
 ; int32_t asm_max_cmov(const int32_t *arr, size_t len)
-; Вход:  rdi = arr, rsi = len (len >= 1)
-; Выход: eax = максимальный элемент
-; Портит: rax, rcx, rdx, флаги (caller-saved)
+; Input:     rdi = arr, rsi = len (len >= 1)
+; Output:    eax = maximum element
+; Clobbers:  rax, rcx, rdx, flags (caller-saved)
 ; ------------------------------------------------------------------------------
 asm_max_cmov:
     mov eax, dword [rdi]

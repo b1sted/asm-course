@@ -1,6 +1,6 @@
 ; SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-; mmap_file.asm — печать файла через mmap: страницы ядра вместо read().
+; mmap_file.asm — print a file via mmap: kernel pages instead of read().
 
 default rel
 

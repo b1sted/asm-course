@@ -1,6 +1,6 @@
 ; SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-; atomics.asm — спинлок на xchg, попытка захвата и futex-лок.
+; atomics.asm — a spinlock on xchg, a trylock and a futex lock.
 
 default rel
 
@@ -17,9 +17,9 @@ section .text
 
 ; ------------------------------------------------------------------------------
 ; void asm_spin_lock(uint32_t *lock)
-; Вход:  rdi = адрес слова блокировки (0 — свободно, 1 — занято)
-; Выход: нет; *lock = 1 после захвата
-; Портит: rax, флаги (пишет в [rdi])
+; Input:     rdi = address of the lock word (0 — free, 1 — taken)
+; Output:    none; *lock = 1 after acquisition
+; Clobbers:  rax, flags (writes to [rdi])
 ; ------------------------------------------------------------------------------
 asm_spin_lock:
     mov eax, 1
@@ -41,9 +41,9 @@ asm_spin_lock:
 
 ; ------------------------------------------------------------------------------
 ; int asm_spin_trylock(uint32_t *lock)
-; Вход:  rdi = адрес слова блокировки
-; Выход: eax = 1 при захвате (тогда *lock = 1), 0 если занято
-; Портит: rax, флаги (пишет в [rdi])
+; Input:     rdi = address of the lock word
+; Output:    eax = 1 on acquisition (then *lock = 1), 0 if taken
+; Clobbers:  rax, flags (writes to [rdi])
 ; ------------------------------------------------------------------------------
 asm_spin_trylock:
     mov eax, 1
@@ -56,9 +56,9 @@ asm_spin_trylock:
 
 ; ------------------------------------------------------------------------------
 ; void asm_spin_unlock(uint32_t *lock)
-; Вход:  rdi = адрес слова блокировки
-; Выход: нет; *lock = 0
-; Портит: ничего (флаги не трогаются; пишет в [rdi])
+; Input:     rdi = address of the lock word
+; Output:    none; *lock = 0
+; Clobbers:  nothing (flags are untouched; writes to [rdi])
 ; ------------------------------------------------------------------------------
 asm_spin_unlock:
     mov dword [rdi], 0
@@ -67,9 +67,9 @@ asm_spin_unlock:
 
 ; ------------------------------------------------------------------------------
 ; void asm_futex_lock(uint32_t *lock)
-; Вход:  rdi = адрес слова блокировки
-; Выход: нет; *lock = 1 после захвата
-; Портит: rax, rcx, rsi, rdx, r10, r11, флаги (syscall затирает rcx и r11)
+; Input:     rdi = address of the lock word
+; Output:    none; *lock = 1 after acquisition
+; Clobbers:  rax, rcx, rsi, rdx, r10, r11, flags (syscall clobbers rcx and r11)
 ; ------------------------------------------------------------------------------
 asm_futex_lock:
     mov ecx, 1
@@ -99,9 +99,9 @@ asm_futex_lock:
 
 ; ------------------------------------------------------------------------------
 ; void asm_futex_unlock(uint32_t *lock)
-; Вход:  rdi = адрес слова блокировки
-; Выход: нет; *lock = 0
-; Портит: rax, rcx, rsi, rdx, r11 (флаги не трогаются; пишет в [rdi])
+; Input:     rdi = address of the lock word
+; Output:    none; *lock = 0
+; Clobbers:  rax, rcx, rsi, rdx, r11 (flags are untouched; writes to [rdi])
 ; ------------------------------------------------------------------------------
 asm_futex_unlock:
     mov dword [rdi], 0

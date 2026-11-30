@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-# Урок 23: атомарность на уровне шины, спинлок, futex и потоково-локальное хранилище (TLS).
+# Lesson 23: bus-level atomicity, the spinlock, futex and thread-local storage (TLS).
 
 NASM := nasm
 CC := gcc

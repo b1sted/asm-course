@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 
-/* bench.c — цена ветки и cmov на предсказуемых и непредсказуемых данных. */
+/* bench.c — the cost of a branch and cmov on predictable and unpredictable data. */
 
 #include <stdint.h>
 #include <stdio.h>

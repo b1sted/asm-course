@@ -1,6 +1,6 @@
 ; SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-; funcs.asm — ручные версии clamp и суммы массива для сравнения с выхлопом gcc.
+; funcs.asm — hand-written clamp and array-sum versions to compare with gcc output.
 
 default rel
 
@@ -10,9 +10,9 @@ section .text
 
 ; ------------------------------------------------------------------------------
 ; int32_t asm_clamp(int32_t v, int32_t lo, int32_t hi)
-; Вход:  edi = v, esi = lo, edx = hi
-; Выход: eax = min(max(v, lo), hi)
-; Портит: rax, флаги (caller-saved)
+; Input:     edi = v, esi = lo, edx = hi
+; Output:    eax = min(max(v, lo), hi)
+; Clobbers:  rax, flags (caller-saved)
 ; ------------------------------------------------------------------------------
 asm_clamp:
     mov eax, edi
@@ -36,9 +36,9 @@ asm_clamp:
 
 ; ------------------------------------------------------------------------------
 ; int64_t asm_sum_array(const int32_t *arr, size_t len)
-; Вход:  rdi = arr, rsi = len
-; Выход: rax = сумма элементов в int64_t
-; Портит: rax, rcx, rdx, флаги (caller-saved)
+; Input:     rdi = arr, rsi = len
+; Output:    rax = sum of the elements as int64_t
+; Clobbers:  rax, rcx, rdx, flags (caller-saved)
 ; ------------------------------------------------------------------------------
 asm_sum_array:
     xor eax, eax

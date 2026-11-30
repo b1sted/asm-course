@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 
-/* bmi_test.c — проверка popcnt, tzcnt, blsr и andn на граничных значениях. */
+/* bmi_test.c — popcnt, tzcnt, blsr and andn on boundary values. */
 
 #include <inttypes.h>
 #include <stdint.h>

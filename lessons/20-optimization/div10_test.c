@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 
-/* div10_test.c — сверка магического умножения с div и замер их цены. */
+/* div10_test.c — compares magic multiplication with div and measures their cost. */
 
 #include <inttypes.h>
 #include <stdint.h>

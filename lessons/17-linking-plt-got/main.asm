@@ -1,6 +1,6 @@
 ; SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-; main.asm — PIE-программа: вызовы libc идут через PLT, логгер подключён слабо.
+; main.asm — a PIE program: libc calls go through the PLT, the logger is weakly linked.
 
 default rel
 
@@ -17,7 +17,7 @@ section .text
     global _start
 
 _start:
-    ; ядро отдаёт управление с rsp % 16 == 0, дополнительный сдвиг не нужен
+    ; the kernel hands over control with rsp % 16 == 0, no extra shift needed
     and rsp, -16
 
     mov edi, 7
@@ -29,7 +29,7 @@ _start:
     lea rdi, [msg_ok]
     call puts wrt ..plt
 
-    ; слабый extern без определения компоновщик заменяет нулём в GOT
+    ; a weak extern with no definition is replaced by zero in the GOT by the linker
     mov rax, [rel asm_log_value wrt ..got]
     test rax, rax
     jz .no_logger

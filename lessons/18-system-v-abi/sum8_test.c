@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 
-/* sum8_test.c — C99-проверка регистровых и стековых аргументов asm_sum8. */
+/* sum8_test.c — a C99 check of asm_sum8 register and stack arguments. */
 
 #include <inttypes.h>
 #include <stdbool.h>

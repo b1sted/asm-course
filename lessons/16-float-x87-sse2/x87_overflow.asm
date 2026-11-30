@@ -1,6 +1,6 @@
 ; SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-; x87_overflow.asm — восемь слотов x87 и девятый fld.
+; x87_overflow.asm — eight x87 slots and a ninth fld.
 
 default rel
 
@@ -14,10 +14,10 @@ section .text
     global _start
 
 ; ------------------------------------------------------------------------------
-; _start — загружает восемь значений, затем девятый fld при полном стеке.
-; Вход:  нет
-; Выход: не возвращается; код возврата 42, если исключение x87 замаскировано
-; Портит: rax, rbx, rcx, rdi, r11, стек x87, флаги
+; _start — loads eight values, then a ninth fld with a full stack.
+; Input:     none
+; Output:    does not return; exit code 42 if the x87 exception is masked
+; Clobbers:  rax, rbx, rcx, rdi, r11, the x87 stack, flags
 ; ------------------------------------------------------------------------------
 _start:
     lea rbx, [values]

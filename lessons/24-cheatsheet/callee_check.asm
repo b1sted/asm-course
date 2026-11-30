@@ -1,6 +1,6 @@
 ; SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-; callee_check.asm — проверяет, что asm_callee_saved сохраняет rbx и r12.
+; callee_check.asm — checks that asm_callee_saved preserves rbx and r12.
 
 default rel
 
@@ -14,11 +14,11 @@ section .text
 
 ; ------------------------------------------------------------------------------
 ; uint64_t asm_callee_check(uint64_t x)
-; Вход:  rdi = x
-; Выход: rax = 1, если asm_callee_saved вернула x + 0x3333 и сохранила rbx/r12,
-;        иначе 0
-; Портит: rax, rcx, флаги (caller-saved)
-; Сохраняет: rbx, r12, r13 (callee-saved; push/pop в прологе и эпилоге)
+; Input:     rdi = x
+; Output:    rax = 1 if asm_callee_saved returned x + 0x3333 and preserved rbx/r12,
+;            otherwise 0
+; Clobbers:  rax, rcx, flags (caller-saved)
+; Preserves: rbx, r12, r13 (callee-saved; push/pop in the prologue and epilogue)
 ; ------------------------------------------------------------------------------
 asm_callee_check:
     push rbx

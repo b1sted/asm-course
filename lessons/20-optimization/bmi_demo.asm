@@ -1,6 +1,6 @@
 ; SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-; bmi_demo.asm — popcnt, tzcnt, blsr и andn: по одной инструкции на операцию.
+; bmi_demo.asm — popcnt, tzcnt, blsr and andn: one instruction per operation.
 
 default rel
 
@@ -12,9 +12,9 @@ section .text
 
 ; ------------------------------------------------------------------------------
 ; uint64_t asm_popcount64(uint64_t x)
-; Вход:  rdi = x
-; Выход: rax = число единичных бит
-; Портит: rax, флаги
+; Input:     rdi = x
+; Output:    rax = number of set bits
+; Clobbers:  rax, flags
 ; ------------------------------------------------------------------------------
 asm_popcount64:
     popcnt rax, rdi
@@ -23,9 +23,9 @@ asm_popcount64:
 
 ; ------------------------------------------------------------------------------
 ; uint32_t asm_tzcnt64(uint64_t x)
-; Вход:  rdi = x
-; Выход: eax = номер младшего единичного бита, 64 для нуля
-; Портит: eax, флаги
+; Input:     rdi = x
+; Output:    eax = index of the lowest set bit, 64 for zero
+; Clobbers:  eax, flags
 ; ------------------------------------------------------------------------------
 asm_tzcnt64:
     tzcnt rax, rdi
@@ -34,9 +34,9 @@ asm_tzcnt64:
 
 ; ------------------------------------------------------------------------------
 ; uint64_t asm_blsr(uint64_t x)
-; Вход:  rdi = x
-; Выход: rax = x & (x - 1), младший единичный бит сброшен
-; Портит: rax, флаги
+; Input:     rdi = x
+; Output:    rax = x & (x - 1), the lowest set bit cleared
+; Clobbers:  rax, flags
 ; ------------------------------------------------------------------------------
 asm_blsr:
     blsr rax, rdi
@@ -45,9 +45,9 @@ asm_blsr:
 
 ; ------------------------------------------------------------------------------
 ; uint64_t asm_andn(uint64_t a, uint64_t b)
-; Вход:  rdi = a, rsi = b
-; Выход: rax = a & ~b
-; Портит: rax, флаги
+; Input:     rdi = a, rsi = b
+; Output:    rax = a & ~b
+; Clobbers:  rax, flags
 ; ------------------------------------------------------------------------------
 asm_andn:
     andn rax, rsi, rdi

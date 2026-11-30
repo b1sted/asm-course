@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-# Урок 16: IEEE 754, регистровый стек x87 и плоский регистровый файл SSE2.
+# Lesson 16: IEEE 754, the x87 register stack and the flat SSE2 register file.
 
 NASM := nasm
 LD := ld
