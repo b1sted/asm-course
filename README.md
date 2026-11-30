@@ -1,3 +1,7 @@
+> **Русская редакция.** Это снимок репозитория на момент перевода. Актуальная
+> версия — английская [`main`](https://github.com/b1sted/asm-course).
+> Issues и pull requests ведутся в `main`.
+
 <h3 align="center">Ассемблер x86-64 после C99</h3>
 
 <p align="center">
