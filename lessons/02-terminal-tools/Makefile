@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-# Урок 02: чтение и исследование бинарника с помощью file, size, readelf, nm, objdump, xxd.
+# Lesson 02: reading and inspecting a binary with file, size, readelf, nm, objdump, xxd.
 
 NASM := nasm
 CC := gcc

@@ -1,6 +1,6 @@
 ; SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-; flags_lab.asm — ZF, SF, CF и OF на границах 8/32/64-битных операндов.
+; flags_lab.asm — ZF, SF, CF, and OF at 8/32/64-bit operand boundaries.
 
 default rel
 

@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-# Урок 05: остановить процессор в GDB, выполнить одну инструкцию и исследовать память.
+# Lesson 05: stop the CPU in GDB, execute one instruction, and inspect memory.
 
 NASM := nasm
 LD := ld

@@ -1,6 +1,6 @@
 ; SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-; hello_broken.asm — программа hello из урока 04 для сессии отладки.
+; hello_broken.asm — the hello program from lesson 04 for a debugging session.
 
 default rel
 
@@ -15,13 +15,13 @@ section .text
     global _start
 
 ; ------------------------------------------------------------------------------
-; _start — точка входа; ядро передаёт управление по адресу из ELF-заголовка.
-; Вход:  rsp -> argc, argv, envp (не используется)
-; Выход: не возвращается; код возврата 0
-; Портит: rax, rcx, rdx, rsi, rdi, r11 (контракт syscall; флаги не трогаются)
+; _start — the entry point; the kernel transfers control to the address from the ELF header.
+; Input:     rsp -> argc, argv, envp (unused)
+; Output:    does not return; exit code 0
+; Clobbers:  rax, rcx, rdx, rsi, rdi, r11 (syscall contract; flags are untouched)
 ; ------------------------------------------------------------------------------
 _start:
-    ; Длина передаётся отдельным аргументом write; её значение предстоит проверить.
+    ; The length is passed as a separate write argument; its value is yet to be verified.
     ; syscall: write(STDOUT, message, 16)
     mov eax, SYS_WRITE
     mov edi, STDOUT

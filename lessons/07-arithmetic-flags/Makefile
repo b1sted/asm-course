@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-# Урок 07: арифметика, битовые операции и флаги ZF/SF/CF/OF.
+# Lesson 07: arithmetic, bit operations, and the ZF/SF/CF/OF flags.
 
 NASM := nasm
 LD := ld

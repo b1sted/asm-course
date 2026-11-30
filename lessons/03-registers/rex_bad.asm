@@ -1,6 +1,6 @@
 ; SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-; rex_bad.asm — намеренная ошибка: ah не сочетается с REX-префиксом.
+; rex_bad.asm — a deliberate error: ah cannot be combined with a REX prefix.
 
 default rel
 

@@ -1,6 +1,6 @@
 ; SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-; bad_db.asm — намеренная ошибка: 32-битное число объявлено через db.
+; bad_db.asm — a deliberate error: a 32-bit number declared with db.
 
 default rel
 

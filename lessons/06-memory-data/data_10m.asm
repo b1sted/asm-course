@@ -1,6 +1,6 @@
 ; SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-; data_10m.asm — 10 MiB инициализированных байт в .data.
+; data_10m.asm — 10 MiB of initialized bytes in .data.
 
 default rel
 

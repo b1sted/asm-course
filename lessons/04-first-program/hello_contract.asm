@@ -1,6 +1,6 @@
 ; SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-; hello_contract.asm — первый разговор с ядром: write и exit через syscall.
+; hello_contract.asm — the first conversation with the kernel: write and exit via syscall.
 
 default rel
 
@@ -16,10 +16,10 @@ section .text
     global _start
 
 ; ------------------------------------------------------------------------------
-; _start — точка входа, адрес которой ядро берёт из ELF-заголовка.
-; Вход:  rsp -> argc, argv, envp (в этом уроке не читается)
-; Выход: не возвращается; код возврата — результат write (14 байт)
-; Портит: rax, rcx, rdx, rsi, rdi, r11 (контракт syscall; флаги не трогаются)
+; _start — the entry point whose address the kernel takes from the ELF header.
+; Input:     rsp -> argc, argv, envp (not read in this lesson)
+; Output:    does not return; the exit code is the result of write (14 bytes)
+; Clobbers:  rax, rcx, rdx, rsi, rdi, r11 (syscall contract; flags are untouched)
 ; ------------------------------------------------------------------------------
 _start:
     ; syscall: write(STDOUT, message, message_len)

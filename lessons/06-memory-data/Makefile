@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-# Урок 06: чтение .rodata, .data и .bss и проверка порядка байтов в памяти.
+# Lesson 06: reading .rodata, .data, and .bss and checking byte order in memory.
 
 NASM := nasm
 LD := ld
@@ -10,9 +10,9 @@ BINS := $(OUT)/mem_layout $(OUT)/data_10m $(OUT)/bss_10m
 
 .PHONY: build test leaks clean
 
-# Объектные файлы, создаваемые шаблонными правилами, — промежуточные:
-# они сохраняются, чтобы `readelf -SW` работал после `make build`. `make clean`
-# по-прежнему удаляет весь каталог build.
+# Object files produced by the pattern rules are intermediates:
+# they are kept so `readelf -SW` works after `make build`. `make clean`
+# still removes the whole build directory.
 .PRECIOUS: $(OUT)/%.o
 
 build: $(BINS)

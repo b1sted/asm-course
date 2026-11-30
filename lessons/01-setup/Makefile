@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-# Урок 01: сборка ELF64/ELF32 через nasm и ld, базовые флаги.
+# Lesson 01: building ELF64/ELF32 with nasm and ld, basic flags.
 
 NASM := nasm
 LD := ld
