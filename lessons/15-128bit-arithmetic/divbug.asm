@@ -1,7 +1,7 @@
 ; SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-; divbug.asm — три режима деления: неочищенный rdx и INT64_MIN / -1 дают #DE,
-; корректный вызов возвращает код 14.
+; divbug.asm — three division modes: an unclean rdx and INT64_MIN / -1 raise #DE,
+; while the correct call returns code 14.
 
 default rel
 
@@ -11,10 +11,10 @@ section .text
     global _start
 
 ; ------------------------------------------------------------------------------
-; _start — режим выбирается первым байтом argv[1]: "min", "ok" или неочищенный rdx.
-; Вход:  rsp -> argc, argv, NULL, envp, NULL
-; Выход: не возвращается; код возврата 14 для ok, иначе процесс гибнет на #DE
-; Портит: rax, rcx, rdx, rsi, rdi, r11, флаги
+; _start — the mode comes from the first byte of argv[1]: "min", "ok", or a dirty rdx.
+; Input:     rsp -> argc, argv, NULL, envp, NULL
+; Output:    does not return; exit code 14 for ok, otherwise the process dies on #DE
+; Clobbers:  rax, rcx, rdx, rsi, rdi, r11, flags
 ; ------------------------------------------------------------------------------
 _start:
     cmp qword [rsp], 2

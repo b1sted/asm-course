@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 
-/* main.c — C99-стенд: asm_strlen и asm_itoa против libc и snprintf. */
+/* main.c — C99 testbed: asm_strlen and asm_itoa against libc and snprintf. */
 
 #include <inttypes.h>
 #include <stddef.h>

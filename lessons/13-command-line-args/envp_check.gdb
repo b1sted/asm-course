@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-# Ищем FOO=bar в любом месте envp: GDB может добавить PWD и SHLVL в начало.
+# Look for FOO=bar anywhere in envp: GDB may prepend PWD and SHLVL.
 set pagination off
 set debuginfod enabled off
 unset environment

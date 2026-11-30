@@ -1,7 +1,7 @@
 ; SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-; cmp_jg_ja.asm — одни и те же байты 0xFFFFFFFF и 1: знаковый jg ветку не
-; берёт, беззнаковый ja берёт. Бит 0 — jg, бит 1 — ja.
+; cmp_jg_ja.asm — the same bytes 0xFFFFFFFF and 1: signed jg does not take the
+; branch, unsigned ja does. Bit 0 records jg, bit 1 records ja.
 
 default rel
 

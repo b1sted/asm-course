@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-# Урок 15: 128-битная арифметика, mul/div через RDX:RAX и исключение #DE.
+# Lesson 15: 128-bit arithmetic, mul/div through RDX:RAX and the #DE exception.
 
 NASM := nasm
 LD := ld

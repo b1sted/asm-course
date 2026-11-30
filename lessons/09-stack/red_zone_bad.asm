@@ -1,8 +1,8 @@
 ; SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-; red_zone_bad.asm — значение в red zone не переживает call: адрес возврата
-; ложится ровно в [rsp - 8] (механика call/ret — в уроке 10).
-; Код возврата 1 означает, что слот затёрт.
+; red_zone_bad.asm — a value in the red zone does not survive call: the return
+; address lands exactly at [rsp - 8] (call/ret mechanics are in lesson 10).
+; Exit code 1 means the slot was overwritten.
 
 default rel
 

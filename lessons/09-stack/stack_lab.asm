@@ -1,8 +1,8 @@
 ; SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-; stack_lab.asm — push/pop сдвигают rsp, red zone лежит ниже rsp без сдвига.
-; r15 не участвует в вычислениях и не затирается syscall — в нём стартовый rsp.
-; Контрольные метки at_pushed, at_popped и at_red_zone читает GDB.
+; stack_lab.asm — push/pop shift rsp; the red zone lies below rsp without shifting it.
+; r15 takes no part in the computation and is not clobbered by syscall — it holds
+; the initial rsp. GDB reads the at_pushed, at_popped and at_red_zone debug labels.
 
 default rel
 

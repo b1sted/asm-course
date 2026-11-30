@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-# Урок 12: граница системных вызовов, затирание rcx/r11 и файловые дескрипторы VFS.
+# Lesson 12: the syscall boundary, rcx/r11 clobbering and VFS file descriptors.
 
 NASM := nasm
 LD := ld

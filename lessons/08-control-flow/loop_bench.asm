@@ -1,7 +1,7 @@
 ; SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-; loop_bench.asm — пустое тело и loop: измеряется только стоимость управления
-; циклом. 100 000 000 итераций; perf stat считает такты и макро-операции.
+; loop_bench.asm — empty body and loop: only the cost of loop control is
+; measured. 100 000 000 iterations; perf stat counts cycles and macro-ops.
 
 default rel
 

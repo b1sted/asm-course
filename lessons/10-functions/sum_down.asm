@@ -1,7 +1,7 @@
 ; SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-; sum_down.asm — хвостовая рекурсия через jmp: rsp между итерациями не меняется.
-; Метка tail_iteration читается GDB на каждом витке.
+; sum_down.asm — tail recursion via jmp: rsp does not change between iterations.
+; GDB reads the tail_iteration label on every turn.
 
 default rel
 
@@ -13,9 +13,9 @@ section .text
 
 ; ------------------------------------------------------------------------------
 ; int64_t asm_sum_down(int64_t n, int64_t acc)
-; Вход:  rdi = n, rsi = накопленная сумма
-; Выход: rax = acc + 1 + 2 + ... + n, при n <= 0 — acc
-; Портит: rdi, rsi, rax, флаги (caller-saved)
+; Input:     rdi = n, rsi = accumulated sum
+; Output:    rax = acc + 1 + 2 + ... + n; acc when n <= 0
+; Clobbers:  rdi, rsi, rax, flags (caller-saved)
 ; ------------------------------------------------------------------------------
 asm_sum_down:
 tail_iteration:

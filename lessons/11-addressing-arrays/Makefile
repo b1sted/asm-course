@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-# Урок 11: массивы, структуры, SIB-адресация и распад массива до указателя в C99.
+# Lesson 11: arrays, structs, SIB addressing and array decay to a pointer in C99.
 
 NASM := nasm
 LD := ld

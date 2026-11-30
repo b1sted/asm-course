@@ -1,6 +1,6 @@
 ; SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-; strlen.asm — длина строки до завершающего байта 0 без вызова libc.
+; strlen.asm — string length up to the terminating 0 byte without calling libc.
 
 default rel
 
@@ -9,9 +9,9 @@ section .text
 
 ; ------------------------------------------------------------------------------
 ; size_t asm_strlen(const char *s)
-; Вход:  rdi = s
-; Выход: rax = число байт до первого нуля
-; Портит: rax, флаги (caller-saved)
+; Input:     rdi = s
+; Output:    rax = number of bytes before the first zero
+; Clobbers:  rax, flags (caller-saved)
 ; ------------------------------------------------------------------------------
 asm_strlen:
     xor eax, eax

@@ -1,7 +1,7 @@
 ; SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-; lea_math.asm — lea считает адрес по формуле base + index*scale + disp
-; без чтения памяти. Метки after_index и after_scale читает GDB.
+; lea_math.asm — lea computes an address as base + index*scale + disp without
+; reading memory. GDB reads the after_index and after_scale labels.
 
 default rel
 
@@ -15,10 +15,10 @@ section .text
     global _start
 
 ; ------------------------------------------------------------------------------
-; _start — два lea с разными scale, код возврата — cells[5].
-; Вход:  нет
-; Выход: не возвращается; код возврата 60
-; Портит: rax, rbx, rcx, rdx, rsi, rdi, r11 (флаги не трогаются)
+; _start — two lea instructions with different scales; the exit code is cells[5].
+; Input:     none
+; Output:    does not return; exit code 60
+; Clobbers:  rax, rbx, rcx, rdx, rsi, rdi, r11 (flags are untouched)
 ; ------------------------------------------------------------------------------
 _start:
     lea rbx, [cells]

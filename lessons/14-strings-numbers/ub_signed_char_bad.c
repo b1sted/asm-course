@@ -1,13 +1,13 @@
 /* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 
-/* ub_signed_char_bad.c — намеренный UB: знаковый char, отрицательный остаток, индекс.
+/* ub_signed_char_bad.c — deliberate UB: signed char, negative remainder, index.
  *
- * Файл исключён из строгих флагов -Werror/-pedantic: он должен упасть.
- * Таблица кладётся в начало второй страницы отображения. Первая
- * страница закрыта через mprotect(..., PROT_NONE): это системный вызов
- * ядра, закрывающий любой доступ к странице памяти. Он используется как
- * защитный барьер, чтобы при выходе отрицательного индекса за пределы
- * таблицы процесс немедленно падал с SIGSEGV.
+ * The file is excluded from the strict -Werror/-pedantic flags: it must crash.
+ * The table is placed at the start of the second page of the mapping. The first
+ * page is closed via mprotect(..., PROT_NONE): this is a kernel system call
+ * that blocks any access to the memory page. It serves as a guard barrier so
+ * that when the negative index leaves the table, the process immediately
+ * crashes with SIGSEGV.
  */
 
 #define _DEFAULT_SOURCE
@@ -43,7 +43,7 @@ int main(void)
         return 2;
     }
 
-    /* PROT_NONE закрывает любой доступ к странице: защитный барьер слева. */
+    /* PROT_NONE blocks any access to the page: a guard barrier on the left. */
     if (mprotect(region, (size_t)page * GUARD_PAGES, PROT_NONE) != 0) {
         return 2;
     }

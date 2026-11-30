@@ -1,8 +1,8 @@
 ; SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-; sum_range.asm — рекурсивная сумма 1..n с полным кадром rbp.
-; Метка frame_probe нужна GDB: по rbp видно сохранённый указатель кадра,
-; адрес возврата и аргумент, но не имена переменных.
+; sum_range.asm — recursive sum 1..n with a full rbp frame.
+; The frame_probe label is for GDB: rbp shows the saved frame pointer, the
+; return address and the argument, but not the variable names.
 
 default rel
 
@@ -14,10 +14,10 @@ section .text
 
 ; ------------------------------------------------------------------------------
 ; int64_t asm_sum_range(int64_t n)
-; Вход:  rdi = n
-; Выход: rax = 1 + 2 + ... + n, при n <= 0 — 0
-; Портит: rdi, rax, флаги (caller-saved)
-; Сохраняет: rbp (callee-saved; push rbp в прологе, leave в эпилоге)
+; Input:     rdi = n
+; Output:    rax = 1 + 2 + ... + n; 0 when n <= 0
+; Clobbers:  rdi, rax, flags (caller-saved)
+; Preserves: rbp (callee-saved; push rbp in the prologue, leave in the epilogue)
 ; ------------------------------------------------------------------------------
 asm_sum_range:
     push rbp

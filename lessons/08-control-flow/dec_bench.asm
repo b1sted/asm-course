@@ -1,7 +1,7 @@
 ; SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-; dec_bench.asm — то же пустое тело, но счётчик уменьшает dec, а переход
-; выполняет jnz. Пара для сравнения с loop_bench.asm на том же числе итераций.
+; dec_bench.asm — the same empty body, but dec decrements the counter and jnz
+; takes the branch. A comparison pair for loop_bench.asm at the same iteration count.
 
 default rel
 
