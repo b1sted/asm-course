@@ -1,6 +1,6 @@
 ; SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-; watch.asm — цикл с записью в глобальный счётчик: цель watchpoint и perf stat.
+; watch.asm — a loop writing to a global counter: a watchpoint and perf stat target.
 
 default rel
 

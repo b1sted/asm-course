@@ -1,6 +1,6 @@
 ; SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-; bug_size.asm — NASM 3 кодирует mov [value], 1 как байтовую запись.
+; bug_size.asm — NASM 3 encodes mov [value], 1 as a byte store.
 
 default rel
 
@@ -14,7 +14,7 @@ section .text
     global _start
 
 _start:
-    mov [value], 1      ; lint:allow-ambiguous-size — намеренный баг урока
+    mov [value], 1      ; lint:allow-ambiguous-size — a deliberate bug in this lesson
 
     mov rax, [value]
     shr rax, 8

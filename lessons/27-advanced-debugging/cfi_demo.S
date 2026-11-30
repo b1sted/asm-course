@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 
-/* cfi_demo.S — одинаковое тело кадра дважды: с .cfi_* и без них. */
+/* cfi_demo.S — the same frame body twice: with .cfi_* and without them. */
 
     .text
     .globl asm_with_cfi

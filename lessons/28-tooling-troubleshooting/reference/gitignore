@@ -1,4 +1,4 @@
-# Артефакты сборки и аварийные дампы не попадают в репозиторий.
+# Build artifacts and crash dumps never reach the repository.
 build/
 *.o
 *.out
@@ -6,14 +6,14 @@ core
 core.*
 vgcore.*
 
-# Кэши Python и редакторов.
+# Python and editor caches.
 __pycache__/
 .cache/
 .vscode/
-# Исключение оставляет конфигурации рабочего пространства урока 27 под контролем версий.
+# The exception keeps lesson 27 workspace configs under version control.
 !lessons/27-advanced-debugging/.vscode/
 !lessons/27-advanced-debugging/.vscode/*.json
 
-# Вывод Hugo, когда урок собирается рядом с сайтом.
+# Hugo output when the lesson is built next to the site.
 public/
 .hugo_build.lock

@@ -1,6 +1,6 @@
 ; SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-; bug_rcx.asm — четвёртый аргумент syscall идёт в r10, а не в rcx.
+; bug_rcx.asm — the fourth syscall argument goes in r10, not rcx.
 
 default rel
 
