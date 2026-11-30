@@ -1,7 +1,7 @@
 ; SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-; max_array.asm — максимум ключа в массиве структур {key, tag} до маркера -1.
-; Метка .scan_probe читается GDB: в edx лежит очередной ключ.
+; max_array.asm — maximum key in an array of {key, tag} structs up to the -1 marker.
+; GDB reads the .scan_probe label: edx holds the current key.
 
 default rel
 
@@ -17,9 +17,10 @@ section .text
 
 ; ------------------------------------------------------------------------------
 ; int32_t asm_max_array(const struct pair *arr)
-; Вход:  rdi = адрес первой структуры {int32 key; int32 tag}, key == -1 — конец
-; Выход: eax = максимум key до маркера -1
-; Портит: rax, rcx, rdx, r8, флаги (caller-saved)
+; Input:     rdi = address of the first {int32_t key; int32_t tag} struct;
+;            key == -1 marks the end
+; Output:    eax = maximum key before the -1 marker
+; Clobbers:  rax, rcx, rdx, r8, flags (caller-saved)
 ; ------------------------------------------------------------------------------
 asm_max_array:
     mov eax, dword [rdi]

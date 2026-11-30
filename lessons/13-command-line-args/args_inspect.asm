@@ -1,7 +1,7 @@
 ; SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-; args_inspect.asm — argc, argv и envp лежат на стартовом стеке процесса.
-; Метка envp_ready читается GDB: r10 уже указывает на envp.
+; args_inspect.asm — argc, argv and envp lie on the process's initial stack.
+; GDB reads the envp_ready label: r10 already points to envp.
 
 default rel
 
@@ -17,10 +17,10 @@ section .text
     global _start
 
 ; ------------------------------------------------------------------------------
-; _start — печатает argv[1] или "(no args)" и выходит с кодом argc.
-; Вход:  rsp -> argc, argv, NULL, envp, NULL
-; Выход: не возвращается; код возврата argc
-; Портит: rax, rcx, rdx, rsi, rdi, r8, r9, r10, r11, флаги
+; _start — prints argv[1] or "(no args)" and exits with argc as the code.
+; Input:     rsp -> argc, argv, NULL, envp, NULL
+; Output:    does not return; exit code argc
+; Clobbers:  rax, rcx, rdx, rsi, rdi, r8, r9, r10, r11, flags
 ; ------------------------------------------------------------------------------
 _start:
     mov r8, [rsp]
@@ -44,7 +44,7 @@ envp_ready:
     mov edx, msg_none_len
 
 .print:
-    ; syscall: write(STDOUT, rsi, rdx) — argv[1] или "(no args)"
+    ; syscall: write(STDOUT, rsi, rdx) — argv[1] or "(no args)"
     mov eax, SYS_WRITE
     mov edi, STDOUT
     syscall

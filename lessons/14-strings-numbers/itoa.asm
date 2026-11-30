@@ -1,6 +1,6 @@
 ; SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-; itoa.asm — перевод int64_t в десятичную строку делением без знака.
+; itoa.asm — converts int64_t to a decimal string by unsigned division.
 
 default rel
 
@@ -9,9 +9,9 @@ section .text
 
 ; ------------------------------------------------------------------------------
 ; size_t asm_itoa(int64_t value, char *buf)
-; Вход:  rdi = value, rsi = buf
-; Выход: rax = длина строки без завершающего нуля, buf[rax] = 0
-; Портит: rax, rcx, rdx, r8, r9, r10, r11, флаги (caller-saved)
+; Input:     rdi = value, rsi = buf
+; Output:    rax = string length without the terminating zero, buf[rax] = 0
+; Clobbers:  rax, rcx, rdx, r8, r9, r10, r11, flags (caller-saved)
 ; ------------------------------------------------------------------------------
 asm_itoa:
     mov rax, rdi
@@ -22,8 +22,8 @@ asm_itoa:
     test rax, rax
     jns .digits
 
-    ; INT64_MIN не помещается в знаковый модуль, поэтому neg работает
-    ; с тем же битовым шаблоном и даёт корректную беззнаковую величину.
+    ; INT64_MIN does not fit a signed magnitude, so neg works on the same
+    ; bit pattern and yields the correct unsigned magnitude.
     mov r9d, 1
     neg rax
 

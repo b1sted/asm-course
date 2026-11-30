@@ -1,7 +1,7 @@
 ; SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-; rcx_clobber.asm — syscall затирает rcx (адрес возврата) и r11 (RFLAGS).
-; Метка after_syscall читается GDB: там rcx == rip, а r11 == eflags.
+; rcx_clobber.asm — syscall clobbers rcx (the return address) and r11 (RFLAGS).
+; GDB reads the after_syscall label: there rcx == rip and r11 == eflags.
 
 default rel
 
@@ -19,10 +19,10 @@ section .text
     global _start
 
 ; ------------------------------------------------------------------------------
-; _start — кладёт метки в rcx и r11, делает write, затем open отсутствующего файла.
-; Вход:  нет
-; Выход: не возвращается; код возврата 12: 2 затёртых регистра + 10 за -ENOENT
-; Портит: rax, rcx, rdx, rsi, rdi, r8, r11, флаги
+; _start — puts markers into rcx and r11, performs write, then opens a missing file.
+; Input:     none
+; Output:    does not return; exit code 12: 2 clobbered registers + 10 for -ENOENT
+; Clobbers:  rax, rcx, rdx, rsi, rdi, r8, r11, flags
 ; ------------------------------------------------------------------------------
 _start:
     mov rcx, 0x1111111111111111
@@ -62,7 +62,7 @@ raw_errno:
     add r8d, 10
 
 .errno_done:
-    ; syscall: exit(r8d) — 12 при затёртых rcx/r11 и сыром -ENOENT
+    ; syscall: exit(r8d) — 12 with rcx/r11 clobbered and raw -ENOENT
     mov edi, r8d
     mov eax, SYS_EXIT
     syscall

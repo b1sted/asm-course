@@ -1,7 +1,7 @@
 ; SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-; far_jmp_bad.asm — тело цикла длиннее 127 байт: короткий jmp до цели не достаёт.
-; Файл намеренно не собирается, его читает только цель make test.
+; far_jmp_bad.asm — the loop body exceeds 127 bytes, so the short jmp cannot
+; reach its target. The file intentionally does not assemble; only make test reads it.
 
 default rel
 

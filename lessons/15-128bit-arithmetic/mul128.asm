@@ -1,6 +1,6 @@
 ; SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-; mul128.asm — 128-битное произведение и деление через пару RDX:RAX.
+; mul128.asm — 128-bit product and division through the RDX:RAX pair.
 
 default rel
 
@@ -11,9 +11,9 @@ section .text
 
 ; ------------------------------------------------------------------------------
 ; uint64_t asm_mul_u64(uint64_t a, uint64_t b, uint64_t *hi)
-; Вход:  rdi = a, rsi = b, rdx = hi
-; Выход: rax = младшие 64 бита, *hi = старшие 64 бита
-; Портит: rax, rdx, r8, флаги (caller-saved)
+; Input:     rdi = a, rsi = b, rdx = hi
+; Output:    rax = low 64 bits, *hi = high 64 bits
+; Clobbers:  rax, rdx, r8, flags (caller-saved)
 ; ------------------------------------------------------------------------------
 asm_mul_u64:
     mov rax, rdi
@@ -25,10 +25,10 @@ asm_mul_u64:
 
 ; ------------------------------------------------------------------------------
 ; uint64_t asm_divmod_u64(uint64_t hi, uint64_t lo, uint64_t d, uint64_t *rem)
-; Вход:  rdi = hi, rsi = lo, rdx = d, rcx = rem
-; Выход: rax = частное, *rem = остаток
-; Портит: rax, rdx, r8, r9, флаги (caller-saved)
-; Ловушка: hi >= d даёт #DE (частное не помещается в 64 бита)
+; Input:     rdi = hi, rsi = lo, rdx = d, rcx = rem
+; Output:    rax = quotient, *rem = remainder
+; Clobbers:  rax, rdx, r8, r9, flags (caller-saved)
+; Trap:      hi >= d raises #DE (the quotient does not fit in 64 bits)
 ; ------------------------------------------------------------------------------
 asm_divmod_u64:
     mov rax, rsi
@@ -43,10 +43,10 @@ asm_divmod_u64:
 
 ; ------------------------------------------------------------------------------
 ; int64_t asm_div_signed(int64_t a, int64_t b)
-; Вход:  rdi = a, rsi = b
-; Выход: rax = частное с округлением к нулю
-; Портит: rax, rdx, флаги (caller-saved)
-; Ловушка: b = 0 и INT64_MIN / -1 дают #DE
+; Input:     rdi = a, rsi = b
+; Output:    rax = quotient rounded toward zero
+; Clobbers:  rax, rdx, flags (caller-saved)
+; Trap:      b = 0 and INT64_MIN / -1 raise #DE
 ; ------------------------------------------------------------------------------
 asm_div_signed:
     mov rax, rdi

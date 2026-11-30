@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-# Урок 09: основы виртуальной памяти, rsp, push/pop, guard page и red zone.
+# Lesson 09: virtual memory basics, rsp, push/pop, the guard page and the red zone.
 
 NASM := nasm
 LD := ld

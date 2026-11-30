@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-# Урок 08: условные переходы, знаковое и беззнаковое сравнение, циклы for/while на низком уровне.
+# Lesson 08: conditional jumps, signed and unsigned comparison, low-level for/while loops.
 
 NASM := nasm
 LD := ld

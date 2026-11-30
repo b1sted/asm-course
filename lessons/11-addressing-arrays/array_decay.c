@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 
-/* array_decay.c — параметр int32_t a[1000] в C99 — указатель, а &buf — значение-адрес. */
+/* array_decay.c — in C99 an int32_t a[1000] parameter is a pointer; &buf is an address. */
 
 #include <inttypes.h>
 #include <stddef.h>

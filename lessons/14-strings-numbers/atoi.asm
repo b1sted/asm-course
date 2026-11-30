@@ -1,6 +1,6 @@
 ; SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-; atoi.asm — перевод десятичной строки в int64_t без проверки переполнения.
+; atoi.asm — converts a decimal string to int64_t without overflow checking.
 
 default rel
 
@@ -9,10 +9,10 @@ section .text
 
 ; ------------------------------------------------------------------------------
 ; int64_t asm_atoi(const char *s)
-; Вход:  rdi = s (без ведущих пробелов, только цифры и необязательный '-')
-; Выход: rax = значение; нецифровой байт завершает разбор
-; Портит: rax, rcx, rdi, r8, флаги (caller-saved)
-; Ограничение: переполнение int64_t не диагностируется
+; Input:     rdi = s (no leading spaces, digits and an optional '-')
+; Output:    rax = value; a non-digit byte stops the parse
+; Clobbers:  rax, rcx, rdi, r8, flags (caller-saved)
+; Limit:     int64_t overflow is not diagnosed
 ; ------------------------------------------------------------------------------
 asm_atoi:
     xor eax, eax

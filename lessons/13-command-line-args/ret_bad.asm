@@ -1,6 +1,6 @@
 ; SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-; ret_bad.asm — ret из _start: на вершине стека argc, а не адрес возврата.
+; ret_bad.asm — ret from _start: the top of the stack holds argc, not a return address.
 
 default rel
 

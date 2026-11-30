@@ -1,7 +1,7 @@
 ; SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-; sum_loop.asm — один и тот же цикл вверх (for) и вниз (while); сумма уходит
-; в код возврата. Контрольные метки after_for и after_while читает GDB.
+; sum_loop.asm — the same loop upwards (for) and downwards (while); the sum goes
+; into the exit code. GDB reads the after_for and after_while debug labels.
 
 default rel
 

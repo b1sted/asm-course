@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 
-/* div64.c — C99-стенд: 128-битное произведение и деление из mul128.asm. */
+/* div64.c — C99 testbed: 128-bit product and division from mul128.asm. */
 
 #include <inttypes.h>
 #include <stdint.h>
