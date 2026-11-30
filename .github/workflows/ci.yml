@@ -32,7 +32,7 @@ jobs:
             install: |
               apt-get update
               DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-                build-essential nasm binutils gdb strace xxd file clang-format cppcheck python3
+                build-essential nasm binutils diffutils gdb strace xxd file clang-format cppcheck python3
           - name: Debian 13
             image: debian:13
             bootstrap: |
@@ -41,21 +41,21 @@ jobs:
             install: |
               apt-get update
               DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-                build-essential nasm binutils gdb strace xxd file clang-format cppcheck python3
+                build-essential nasm binutils diffutils gdb strace xxd file clang-format cppcheck python3
           - name: Fedora (latest)
             image: fedora:latest
             bootstrap: |
               dnf install -y git ca-certificates
             install: |
-              dnf install -y gcc make nasm binutils gdb strace vim-common file \
+              dnf install -y gcc make nasm binutils diffutils gdb strace vim-common file \
                 clang-tools-extra cppcheck python3 libasan libubsan
           - name: Arch Linux
             image: archlinux:latest
             bootstrap: |
               pacman -Syu --noconfirm --needed git ca-certificates
             install: |
-              pacman -Syu --noconfirm --needed base-devel nasm binutils gdb strace vim \
-                file clang cppcheck python
+              pacman -Syu --noconfirm --needed base-devel nasm binutils diffutils gdb strace \
+                vim file clang cppcheck python
 
     env:
       ASAN_OPTIONS: detect_leaks=1:abort_on_error=1
