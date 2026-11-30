@@ -10,7 +10,7 @@ void asm_fault(void)
 {
     volatile uint8_t *null_page = NULL;
 
-    /* Намеренное падение: урок разбирает размотку стека после SIGSEGV. */
+    /* A deliberate crash: the lesson examines stack unwinding after SIGSEGV. */
     /* cppcheck-suppress nullPointer */
     *null_page = 1;
 }

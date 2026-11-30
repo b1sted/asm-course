@@ -1,6 +1,6 @@
 ; SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-; cpuid_probe.asm — CPUID и XGETBV без libc-обёрток.
+; cpuid_probe.asm — CPUID and XGETBV without libc wrappers.
 
 default rel
 
@@ -10,10 +10,10 @@ section .text
 
 ; ------------------------------------------------------------------------------
 ; void asm_cpuid_leaf(uint32_t leaf, uint32_t subleaf, uint32_t out[4])
-; Вход:  edi = leaf, esi = subleaf, rdx = out
-; Выход: out[0..3] = eax, ebx, ecx, edx
-; Портит: rax, rcx, rdx, r8 (флаги не трогаются)
-; Сохраняет: rbx (callee-saved; push/pop в прологе и эпилоге)
+; Input:     edi = leaf, esi = subleaf, rdx = out
+; Output:    out[0..3] = eax, ebx, ecx, edx
+; Clobbers:  rax, rcx, rdx, r8 (flags are untouched)
+; Preserves: rbx (callee-saved; push/pop in the prologue and epilogue)
 ; ------------------------------------------------------------------------------
 asm_cpuid_leaf:
     push rbx
@@ -34,9 +34,9 @@ asm_cpuid_leaf:
 
 ; ------------------------------------------------------------------------------
 ; uint64_t asm_xgetbv0(void)
-; Вход:  нет
-; Выход: rax = XCR0 (edx:eax)
-; Портит: rax, rcx, rdx, флаги (caller-saved)
+; Input:     none
+; Output:    rax = XCR0 (edx:eax)
+; Clobbers:  rax, rcx, rdx, flags (caller-saved)
 ; ------------------------------------------------------------------------------
 asm_xgetbv0:
     xor ecx, ecx

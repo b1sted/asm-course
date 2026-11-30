@@ -1,6 +1,6 @@
 ; SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-; bug_div.asm — деление на ноль даёт #DE и SIGFPE, а не тихий ноль.
+; bug_div.asm — division by zero raises #DE and SIGFPE, not a silent zero.
 
 default rel
 

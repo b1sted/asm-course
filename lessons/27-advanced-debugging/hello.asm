@@ -1,6 +1,6 @@
 ; SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-; hello.asm — минимальная точка входа для отладки в VS Code и GDB.
+; hello.asm — a minimal entry point for debugging in VS Code and GDB.
 
 default rel
 

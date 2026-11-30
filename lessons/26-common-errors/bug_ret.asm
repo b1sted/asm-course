@@ -1,6 +1,6 @@
 ; SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-; bug_ret.asm — функция резервирует слот, но не возвращает rsp; ret берёт ноль.
+; bug_ret.asm — the function reserves a slot but does not restore rsp; ret reads zero.
 
 default rel
 
@@ -18,10 +18,10 @@ _start:
     syscall
 
 ; ------------------------------------------------------------------------------
-; asm_bad_ret: sub rsp, 8 без обратного add; ret читает 0 вместо адреса возврата.
-; Вход:  нет
-; Выход: не возвращается
-; Портит: rsp, rip, флаги
+; asm_bad_ret: sub rsp, 8 without a matching add; ret reads 0 instead of the return address.
+; Input:     none
+; Output:    does not return
+; Clobbers:  rsp, rip, flags
 ; ------------------------------------------------------------------------------
 asm_bad_ret:
     sub rsp, 8

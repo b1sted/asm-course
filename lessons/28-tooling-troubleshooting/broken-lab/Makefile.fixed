@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-# broken-lab/Makefile.fixed — тот же рецепт, но с табом.
+# broken-lab/Makefile.fixed — the same recipe, but with a tab.
 
 all:
 	@echo fixed

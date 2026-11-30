@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 
-/* bug_triage.c — запуск мини-багов и сверка сигнала или кода возврата. */
+/* bug_triage.c — runs the mini-bugs and checks the signal or exit code. */
 
 #include <signal.h>
 #include <stdbool.h>

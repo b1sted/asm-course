@@ -1,6 +1,6 @@
 ; SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-; bug_align.asm — movaps требует 16-байтного адреса, а sub rsp, 8 сдвигает его.
+; bug_align.asm — movaps requires a 16-byte address, but sub rsp, 8 shifts it.
 
 default rel
 
